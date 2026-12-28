@@ -164,17 +164,27 @@ function roleMenus(){return [false,true].map(f=>{const n=f?"Female":"Male",cur=+
 function roleplay(f,el){store.set(f?"vf":"vm",el.value);$("#vbox").innerHTML=roleMenus();practice(f?1:0)}
 function voiceBox(...list){return list.map(f=>`<div class="row"><label>${f?"Female":"Male"} voice (US) <select onchange="store.set('${f?"vf":"vm"}',this.value)">${choices(f).map((c,i)=>`<option value="${i}" ${i==+store.get(f?"vf":"vm",0)?"selected":""}>${esc(c.label)}</option>`).join("")}</select></label><button onclick="testVoice(${f})">🔊 Test</button></div>`).join("")}
 function testVoice(f){const u=new SpeechSynthesisUtterance(f?"Hello, I am ready to practice.":"Assalamu alaikum, I am Anis.");u.lang="en-US";speakAs(u,f);u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u)}
+// highlight follows the voice: word events when the voice sends them, otherwise an estimate that learns each voice's pace
+const pace={};
 function say(line,done){
  const id=run,p=$("#p"+(mode=="anis"?0:line.who)),ws=line.quiet?[]:[...document.querySelectorAll("#box .w")];
- let k=0,ended=false;const light=n=>ws.forEach((w,i)=>w.classList.toggle("hi",i==n));
- p?.classList.add("talk");if(mode!="anis"&&window.innerWidth<600)document.querySelector("#app .stage svg")?.setAttribute("viewBox",line.who?"200 0 200 300":"0 0 200 300");light(0);
- const tick=setInterval(()=>light(Math.min(++k,ws.length-1)),380/speed);
- const end=()=>{if(ended)return;ended=true;clearInterval(tick);p?.classList.remove("talk");if(id==run)done?.()};
- if(!window.speechSynthesis)return setTimeout(end,ws.length*400/speed);
+ const words=line.en.split(" "),rate=speed*.92,ms=words.map(w=>(140+60*bare(w).length+(/[.,!?;:]$/.test(w)?250:0))/rate),total=ms.reduce((a,b)=>a+b,0);
+ let timer,ended=false,exact=false,began=0,key="";const light=n=>ws.forEach((w,i)=>w.classList.toggle("hi",i==n));
+ const guess=n=>{light(n);if(n<words.length-1)timer=setTimeout(()=>guess(n+1),ms[n]*(pace[key]||1))};
+ const start=()=>{if(ended||began)return;began=Date.now();if(!exact)guess(0)};
+ p?.classList.add("talk");if(mode!="anis"&&window.innerWidth<600)document.querySelector("#app .stage svg")?.setAttribute("viewBox",line.who?"200 0 200 300":"0 0 200 300");light(-1);
+ const end=()=>{if(ended)return;ended=true;clearTimeout(timer);p?.classList.remove("talk");if(id==run)done?.()};
+ if(!window.speechSynthesis){start();return setTimeout(end,total)}
  speechSynthesis.cancel();
- const u=new SpeechSynthesisUtterance(line.en);u.lang="en-US";u.rate=speed*.9;speakAs(u,mode!="anis"&&line.who==1);u.rate=speed*.92;
- u.onend=u.onerror=end;speechSynthesis.speak(u);
- setTimeout(end,(ws.length*700+2500)/speed);
+ const u=new SpeechSynthesisUtterance(line.en);u.lang="en-US";speakAs(u,mode!="anis"&&line.who==1);u.rate=rate;
+ key=u.voice?.name||"";
+ u.onstart=start;
+ u.onboundary=e=>{if(ended||(e.name&&e.name!="word"))return;exact=true;clearTimeout(timer);light(line.en.slice(0,e.charIndex+1).split(" ").length-1)};
+ u.onend=()=>{if(!ended&&began&&!exact&&id==run&&words.length>3)pace[key]=Math.min(2,Math.max(.5,(Date.now()-began)/total));end()};
+ u.onerror=end;speechSynthesis.speak(u);
+ // some browsers never report the start or the end
+ setTimeout(start,1200);
+ setTimeout(end,(words.length*700+2500)/speed);
 }
 const card=(l,head)=>`<div class="card"><small>${head}</small><div class="en">${l.en.split(" ").map(w=>`<span class="w">${w}</span>`).join(" ")}</div><small>${l.bn}</small></div>`;
 // only correctly spoken words turn green; wrong ones stay white. "at" underlines the restart word
