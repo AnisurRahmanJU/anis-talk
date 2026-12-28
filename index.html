@@ -205,15 +205,14 @@ function nextStep(){
  turn();
 }
 const openMic=id=>{const m=$("#mic");if(id==run&&mode=="anis"&&m&&!m.classList.contains("live"))listen()};
-function sayRest(l){
- stop();$("#mic")?.classList.remove("live");const id=run;
- say({en:"Now continue.",who:l.who,quiet:true},()=>setTimeout(()=>openMic(id),500));
+function sayRest(){
+ stop();$("#mic")?.classList.remove("live");autoListen();
 }
-// Anis says the word twice, then "Now practice it", then the mic opens by itself
+// Anis says the word twice, then the mic opens by itself
 function drill(l){
  stop();$("#mic")?.classList.remove("live");
  const id=run,word={en:l.en,who:l.who},later=f=>()=>setTimeout(()=>id==run&&f(),500);
- say(word,later(()=>say(word,later(()=>say({en:"Now practice it.",who:l.who},later(()=>openMic(id)))))));
+ say(word,later(()=>say(word,later(()=>openMic(id)))));
 }
 function turn(){
  stop();const l=phase[idx];
