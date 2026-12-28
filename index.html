@@ -178,6 +178,16 @@ function say(line,done){
  setTimeout(end,(ws.length*700+2500)/speed);
 }
 const card=(l,head)=>`<div class="card"><small>${head}</small><div class="en">${l.en.split(" ").map(w=>`<span class="w">${w}</span>`).join(" ")}</div><small>${l.bn}</small></div>`;
+// full sentence stays on screen, with the word to practise highlighted
+function drillCard(l,head){
+ const x=l.drill.l,words=x.en.split(" ").map(w=>w.toLowerCase().replace(/[^a-z0-9']/g,"")==l.en?`<span style="background:#ffc857;color:#221600;border-radius:4px;padding:0 4px">${w}</span>`:w).join(" ");
+ return `<div class="card"><small>${head}</small><div class="en">${words}</div><small>${x.bn}</small><div class="row">Practise this word: <b>${l.en}</b></div></div>`;
+}
+// a skipped line that was never spoken also goes to Fixer
+function skip(){
+ const l=phase[idx];if(!l.drill&&!scores.some(s=>s.l.en==l.en))scores.push({l,p:0,miss:[]});
+ idx++;turn();
+}
 function watch(n=0){
  if(n==0){stop();$("#app .stage")?.scrollIntoView?.({behavior:"smooth"})}
  const l=conv.lines[n];if(!l){if(conv.ti>=0&&(SCENES[TOPICS[conv.ti].en]||conv.j>=50)&&conv.j<span(conv.j)[1]){const id=run;setTimeout(()=>id==run&&go(conv.j+1),1500);return}$("#box").innerHTML+=`<p class="row">শেষ। Now try roleplay.</p>`+nextQ();return}
@@ -204,7 +214,7 @@ function turn(){
  stop();const l=phase[idx];
  if(!l){const a=scores.length?Math.round(scores.reduce((s,x)=>s+x.p,0)/scores.length):0;$("#box").innerHTML=`<div class="card"><div class="en">Finished</div>Accuracy ${a}% | ${xp} XP${nextQ()}</div>`;return}
  const mine=me<0||l.who==me;
- $("#box").innerHTML=card(l,`${idx+1}/${phase.length} · ${mine?"Your turn, say this sentence":"Listen"} · ${xp} XP`)+(mine?`<div id="heard" class="row">Tap the mic and speak</div><div class="row"><button onclick="hear()">🔊 Hear line</button><button id="mic" class="mic" aria-label="Speak" onclick="listen()">🎤</button><button onclick="idx++;turn()">Next / Skip</button></div>`:"");
+ $("#box").innerHTML=(l.drill?drillCard:card)(l,`${idx+1}/${phase.length} · ${mine?"Your turn, say this sentence":"Listen"} · ${xp} XP`)+(mine?`<div id="heard" class="row">Tap the mic and speak</div><div class="row"><button onclick="hear()">🔊 Hear line</button><button id="mic" class="mic" aria-label="Speak" onclick="listen()">🎤</button><button onclick="skip()">Next / Skip</button></div>`:"");
  if(l.drill)drill(l);else if(!mine)say(l,()=>{idx++;turn()});else if(me<0)say(l,autoListen);else autoListen();
 }
 const autoOn=()=>String(store.get("am",1))!="0";
