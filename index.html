@@ -171,14 +171,16 @@ const syl=w=>/\d/.test(w)?2*w.replace(/\D/g,"").length:Math.max(1,(bare(w).repla
 function say(line,done){
  const id=run,p=$("#p"+(mode=="anis"?0:line.who)),ws=line.quiet?[]:[...document.querySelectorAll("#box .w")];
  const words=line.en.split(" "),rate=speed*.92,ms=words.map(w=>(90+170*syl(w))/rate);
- let timer,ended=false,exact=false,key="";const light=n=>ws.forEach((w,i)=>w.classList.toggle("hi",i==n));
+ let timer,ended=false,exact=false,key="",at=-1;const light=n=>(at=n,ws).forEach((w,i)=>w.classList.toggle("hi",i==n));
  const guess=(n,last)=>{light(n);if(n<last)timer=setTimeout(()=>guess(n+1,last),ms[n]*(pace[key]||1))};
  const voice=picked(mode!="anis"&&line.who==1).v,name=voice?.name||"";
  // a voice that never reports words is given one word at a time, so the highlight cannot drift
  const single=ws.length&&(silent[name]??/google/i.test(name));
  const phrases=[];let from=0;words.forEach((w,i)=>{if(single||/[.,!?;:]$/.test(w)||i==words.length-1){phrases.push([from,i]);from=i+1}});
  p?.classList.add("talk");if(mode!="anis"&&window.innerWidth<600)document.querySelector("#app .stage svg")?.setAttribute("viewBox",line.who?"200 0 200 300":"0 0 200 300");light(-1);
- const end=()=>{if(ended)return;ended=true;clearTimeout(timer);p?.classList.remove("talk");if(id==run)done?.()};
+ // move on only after the voice has stopped and every word has been highlighted
+ const finish=()=>{if(id!=run)return;if(at<ws.length-1){light(at+1);setTimeout(finish,150)}else done?.()};
+ const end=()=>{if(ended)return;ended=true;clearTimeout(timer);p?.classList.remove("talk");finish()};
  const limit=(words.length*700+phrases.length*600+2500)/speed;
  if(!window.speechSynthesis){guess(0,words.length-1);return setTimeout(end,ms.reduce((a,b)=>a+b,0))}
  speechSynthesis.cancel();
@@ -197,7 +199,9 @@ function say(line,done){
  queued.forEach(u=>speechSynthesis.speak(u));
  // some browsers never report the start or the end
  setTimeout(()=>{if(!ended&&!heard&&!exact)guess(0,words.length-1)},1500);
- setTimeout(end,limit);
+ // safety net for a lost end event: never cuts off a voice that is still speaking
+ const t0=Date.now(),guard=()=>{if(ended)return;if(speechSynthesis.speaking&&Date.now()-t0<limit*3)setTimeout(guard,500);else end()};
+ setTimeout(guard,limit);
 }
 const card=(l,head)=>`<div class="card"><small>${head}</small><div class="en">${l.en.split(" ").map(w=>`<span class="w">${w}</span>`).join(" ")}</div><small>${l.bn}</small></div>`;
 // only correctly spoken words turn green; wrong ones stay white. "at" underlines the restart word
