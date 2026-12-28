@@ -96,7 +96,7 @@ conversations = topic => {
   const add = (tag, attrs) => document.head.appendChild(Object.assign(document.createElement(tag), attrs));
   const icon = new URL("anis.png", location.href).href, page = location.href.split(/[?#]/)[0];
   const manifest = {
-    name: "Anis Conversation Assistant", short_name: "Anis", start_url: page, scope: new URL("./", page).href,
+    name: "Anis Talk", short_name: "Anis Talk", start_url: page, scope: new URL("./", page).href,
     display: "standalone", background_color: "#64216b", theme_color: "#64216b",
     icons: ["any", "maskable"].map(purpose => ({ src: icon, sizes: "512x512", type: "image/png", purpose }))
   };
