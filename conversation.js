@@ -583,3 +583,142 @@ Object.assign(SCENES, {
 "time management": [["Easy: What time","What time is it?|কয়টা বাজে?","It's nine.|নয়টা।","I'm late!|দেরি হয়ে গেছে!","When is your class?|ক্লাস কখন?","At nine fifteen.|সোয়া নয়টায়।","Run!|দৌড়ান!"],["Medium: Too many tasks","I have five things to finish today.|আজ পাঁচটা কাজ শেষ করতে হবে।","Which one is due first?|কোনটার সময় আগে?","The report, at noon.|রিপোর্ট, দুপুরে।","Start there and silence your phone.|ওটা দিয়ে শুরু করুন, ফোন নীরব রাখুন।","And the rest?|বাকিগুলো?","List them and do one at a time.|তালিকা করে একটা একটা করুন।"],["Hard: Protecting rest","I planned every hour, but I still failed by Tuesday.|প্রতিটা ঘণ্টা ভাগ করেছিলাম, তবু মঙ্গলবারেই ভেস্তে গেল।","Did you leave any gaps?|ফাঁকা সময় রেখেছিলেন?","None. I wanted to use every minute.|একটুও না। প্রতি মিনিট কাজে লাগাতে চেয়েছিলাম।","Then one delay would upset the whole day.|তাহলে একটা দেরিতেই পুরো দিন এলোমেলো।","So rest belongs in the plan too.|তাহলে বিশ্রামও পরিকল্পনায় থাকা উচিত।","Yes, it isn't wasted time.|হ্যাঁ, ওটা নষ্ট সময় নয়।"]],
 "dreams": [["Easy: Last night","Did you dream last night?|গতরাতে স্বপ্ন দেখেছেন?","Yes, I did.|হ্যাঁ।","What did you see?|কী দেখলেন?","I was flying.|আমি উড়ছিলাম।","Were you scared?|ভয় পেয়েছিলেন?","No, I was happy.|না, আনন্দ পেয়েছি।"],["Medium: A life dream","What is your dream?|আপনার স্বপ্ন কী?","To open a small bakery.|ছোট একটা বেকারি খোলা।","Can you bake well?|ভালো বেক করতে পারেন?","My family thinks so.|পরিবার তো তাই বলে।","Why not sell a few cakes first?|আগে কয়েকটা কেক বিক্রি করে দেখুন না?","I could start this month.|এ মাসেই শুরু করতে পারি।"],["Hard: Two different hopes","My parents want me to be a doctor, but I want to teach.|বাবা-মা চান ডাক্তার হই, আমি চাই পড়াতে।","Do they know why teaching matters to you?|পড়ানো কেন আপনার কাছে জরুরি, তাঁরা জানেন?","I've never really explained.|কখনো ঠিকমতো বলিনি।","They may be worried about your security.|তাঁরা হয়তো আপনার ভবিষ্যৎ নিয়ে চিন্তিত।","I could show them a realistic career plan.|বাস্তবসম্মত একটা পরিকল্পনা দেখাতে পারি।","That gives them something solid to consider.|তাতে ভাবার মতো পোক্ত কিছু পাবেন।"]]
 });
+
+extend("daily routine", `
+When do you wake up?|কখন ঘুম থেকে ওঠেন?
+At six o'clock.|ছয়টায়।
+What do you do first?|প্রথমে কী করেন?
+I pray and wash my face.|নামাজ পড়ি আর মুখ ধুই।
+How do you go to work?|কাজে কীভাবে যান?
+I go by bus.|বাসে যাই।
+When do you finish work?|কাজ কখন শেষ হয়?
+At five in the evening.|সন্ধ্যা পাঁচটায়।
+Do you take a nap?|দিনে ঘুমান?
+Only on Fridays.|শুধু শুক্রবারে।
+When do you go to bed?|কখন ঘুমাতে যান?
+Around eleven.|এগারোটার দিকে।
+That's a full day.|বেশ ব্যস্ত দিন।
+Yes, but I'm used to it.|হ্যাঁ, তবে অভ্যাস হয়ে গেছে।
+`, `
+What do you watch on your phone?|ফোনে কী দেখেন?
+Short videos, one after another.|একটার পর একটা ছোট ভিডিও।
+Does that help you relax?|তাতে কি বিশ্রাম হয়?
+Not really. I feel more tired.|তেমন না। আরও ক্লান্ত লাগে।
+What would you like to study first?|প্রথমে কী পড়তে চান?
+Speaking. I feel shy.|কথা বলা। আমার লজ্জা লাগে।
+Read one conversation aloud each evening.|প্রতি সন্ধ্যায় একটা কথোপকথন জোরে পড়ুন।
+What if I make mistakes?|ভুল হলে?
+That's how practice works.|অনুশীলনে ভুল হবেই।
+Should I record myself?|নিজের কথা রেকর্ড করব?
+Yes, and listen again after a week.|হ্যাঁ, এক সপ্তাহ পর আবার শুনবেন।
+I might be surprised by the change.|পরিবর্তন দেখে হয়তো অবাক হব।
+Tell me how the first week goes.|প্রথম সপ্তাহ কেমন গেল জানাবেন।
+I will. Thanks for the push.|জানাব। উৎসাহ দেওয়ার জন্য ধন্যবাদ।
+`, `
+What do you do in the evening now?|এখন সন্ধ্যায় কী করেন?
+I walk, cook something simple and read.|হাঁটি, সহজ কিছু রাঁধি আর পড়ি।
+Didn't you miss your videos?|ভিডিওর কথা মনে পড়ত না?
+Very much, for the first few days.|প্রথম কয়েক দিন খুব পড়ত।
+Did you ever give up?|কখনো হাল ছেড়েছেন?
+I slipped one weekend, but I started again on Monday.|এক ছুটিতে নিয়ম ভেঙেছিলাম, সোমবার আবার শুরু করি।
+Many people stop after one bad day.|একটা খারাপ দিনের পরই অনেকে থেমে যায়।
+I decided that one day didn't cancel the others.|ভেবেছিলাম, এক দিন বাকি দিনগুলো মুছে দেয় না।
+What has changed the most?|সবচেয়ে বেশি কী বদলেছে?
+I wake up without feeling rushed.|তাড়াহুড়ো ছাড়াই দিন শুরু হয়।
+I'm tempted to try the same thing.|আমারও চেষ্টা করতে ইচ্ছে হচ্ছে।
+Change just one habit at first.|শুরুতে একটা অভ্যাস বদলান।
+Which one would you suggest?|কোনটা বলবেন?
+Choose the one that bothers you most.|যেটা আপনাকে সবচেয়ে বেশি ভোগায়।
+`);
+extend("mornings", `
+What will you have?|কী খাবেন?
+Bread and an egg.|রুটি আর ডিম।
+Would you like tea?|চা খাবেন?
+Yes, with little sugar.|হ্যাঁ, অল্প চিনি দিয়ে।
+What time is your class?|আপনার ক্লাস কয়টায়?
+At nine.|নয়টায়।
+There's still time.|এখনো সময় আছে।
+Yes, we can sit a while.|হ্যাঁ, একটু বসা যায়।
+The weather is nice today.|আজ আবহাওয়া সুন্দর।
+It's cool and fresh.|ঠান্ডা আর সতেজ।
+Shall we walk to the bus stop?|হেঁটে বাসস্ট্যান্ডে যাব?
+Sure, let me get my bag.|চলুন, ব্যাগটা নিয়ে আসি।
+I'll wait at the gate.|আমি গেটে দাঁড়াচ্ছি।
+I'm coming.|আসছি।
+`, `
+Is your phone charged?|ফোনে চার্জ আছে?
+Only twenty percent.|মাত্র বিশ ভাগ।
+Take the charger with you.|চার্জার সাথে নিন।
+Have you seen my other shoe?|আমার আরেকটা জুতা দেখেছেন?
+It's under the bed.|খাটের নিচে।
+What would I do without you?|আপনি না থাকলে কী যে করতাম!
+The bus leaves in five minutes.|পাঁচ মিনিট পর বাস ছাড়বে।
+Can we make it?|ধরতে পারব?
+If we leave right now.|এখনই বের হলে।
+Wait, did I turn off the fan?|দাঁড়ান, ফ্যান বন্ধ করেছি?
+I switched it off.|আমি বন্ধ করেছি।
+Then lock the door and let's go.|তাহলে দরজায় তালা দিন, চলুন।
+Tomorrow we'll set an earlier alarm.|কাল আগে অ্যালার্ম দেব।
+You said that yesterday!|গতকালও তাই বলেছিলেন!
+`, `
+What do you do with that quiet hour?|ওই নিরিবিলি সময়ে কী করেন?
+I stretch, make tea and plan my day.|শরীরটা টান দিই, চা বানাই আর দিনের পরিকল্পনা করি।
+Do you look at your phone?|ফোন দেখেন?
+Not until breakfast is over.|নাশতা শেষ না হওয়া পর্যন্ত না।
+That would be the hardest part for me.|আমার জন্য সেটাই সবচেয়ে কঠিন হবে।
+Leave it far from the bed.|ফোনটা খাট থেকে দূরে রাখুন।
+And on holidays?|আর ছুটির দিনে?
+I sleep a little longer, but not until noon.|একটু বেশি ঘুমাই, তবে দুপুর পর্যন্ত না।
+Has your family noticed a difference?|পরিবার কোনো পরিবর্তন লক্ষ করেছে?
+They say I'm less irritable at breakfast.|তারা বলে, নাশতার সময় মেজাজ কম খিটখিটে থাকে।
+That alone might be worth it.|শুধু এটুকুর জন্যই করা যায়।
+Just don't cut down on your sleep.|তবে ঘুম কমাবেন না।
+So an early night comes first.|তাহলে আগে তাড়াতাড়ি ঘুমানো।
+Exactly. The morning begins the night before.|ঠিক। সকাল শুরু হয় আগের রাতেই।
+`);
+extend("cooking", `
+How many onions?|কয়টা পেঁয়াজ?
+Three will do.|তিনটা হলেই হবে।
+My eyes are burning!|আমার চোখ জ্বলছে!
+Wash the knife with cold water.|ছুরিটা ঠান্ডা পানিতে ধুয়ে নিন।
+Shall I add the spices?|মশলা দেব?
+Yes, turmeric first.|হ্যাঁ, আগে হলুদ।
+How much chilli?|মরিচ কতটুকু?
+Only one spoon.|মাত্র এক চামচ।
+When will it be ready?|কখন হবে?
+In twenty minutes.|বিশ মিনিটে।
+Should I cook the rice?|ভাত বসাব?
+Yes, please wash it first.|হ্যাঁ, আগে চাল ধুয়ে নিন।
+I'm getting hungry.|আমার খিদে পাচ্ছে।
+Then set the table.|তাহলে টেবিল সাজান।
+`, `
+Which dal do you use?|কোন ডাল ব্যবহার করেন?
+Red lentils, because they cook quickly.|মসুর ডাল, তাড়াতাড়ি সেদ্ধ হয়।
+How much water should I add?|কতটুকু পানি দেব?
+About three cups for one cup of dal.|এক কাপ ডালে প্রায় তিন কাপ।
+When does the salt go in?|লবণ কখন দেব?
+I add it while the dal is boiling.|ডাল ফোটার সময় দিই।
+Mine always sticks to the bottom.|আমারটা সবসময় তলায় লেগে যায়।
+Lower the heat and stir now and then.|আঁচ কমান, মাঝে মাঝে নাড়ুন।
+Can I burn the garlic a little?|রসুন একটু পোড়ালে চলবে?
+Golden is good, but black tastes bitter.|সোনালি ভালো, কালো হলে তেতো লাগে।
+I'll try it tonight.|আজ রাতেই করে দেখব।
+Save some for me.|আমার জন্য একটু রাখবেন।
+Only if you come to taste it.|চেখে দেখতে এলে তবেই।
+Then I'll bring the rice!|তাহলে ভাত আমি আনব!
+`, `
+Should I add sugar to balance it?|স্বাদ ঠিক করতে চিনি দেব?
+A tiny pinch may help, but try the potatoes first.|এক চিমটি দিলে হতে পারে, আগে আলু দিন।
+The sauce is getting thin.|ঝোল পাতলা হয়ে যাচ্ছে।
+Leave the lid off for a few minutes.|কয়েক মিনিট ঢাকনা খোলা রাখুন।
+What if it's still salty?|তবু যদি লবণ বেশি থাকে?
+Serve it with plain rice and a fresh salad.|সাদা ভাত আর সালাদ দিয়ে দিন।
+Should I tell the guests?|অতিথিদের বলব?
+You could laugh about it if they notice.|তাঁরা টের পেলে হেসে বলবেন।
+I was so keen to impress them.|তাঁদের মুগ্ধ করতে খুব চেয়েছিলাম।
+They're coming for you more than the curry.|তাঁরা তরকারির চেয়ে আপনার জন্য বেশি আসছেন।
+That makes me feel calmer.|শুনে মনটা শান্ত হলো।
+Now taste a spoonful.|এবার এক চামচ চেখে দেখুন।
+It's much better!|অনেক ভালো হয়েছে!
+See? Dinner is saved.|দেখলেন? রাতের খাবার বেঁচে গেল।
+`);

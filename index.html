@@ -20,7 +20,7 @@
 <div><b>How to practise</b><p>Listen, repeat, then roleplay. Use Google Chrome for the microphone.</p></div>
 </div><p class="copy">© 2026 Anis Conversation Assistant</p></footer>
 
-<script src="conversation.js?v=93"></script>
+<script src="conversation.js?v=94"></script>
 <script>
 const $=s=>document.querySelector(s), app=$("#app");
 const store={get(k,d){try{return JSON.parse(localStorage[k])??d}catch{return d}},set(k,v){try{localStorage[k]=JSON.stringify(v)}catch{}}};
@@ -90,7 +90,7 @@ function listenAll(i){mode="list";$("#t0").className="on";$("#t1").className="";
 function stop(){run++;speechSynthesis?.cancel();if(rec){rec.onend=rec.onresult=null;rec.abort();rec=null}}
 function home(m,q=""){
  stop();mode=m;document.body.classList.remove("full");$("#t0").className=m=="list"?"on":"";$("#t1").className=m=="anis"?"on":"";
- app.innerHTML=`<header class="hero"><div><h1>${m=="list"?"কথা বলুন আত্মবিশ্বাসে":"Practice with "+esc(av.name)}</h1><p>Listen, repeat and roleplay in English, with বাংলা meaning on every line.</p><p class="stats"><span><b>100</b> topics</span><span><b>${TOPICS.reduce((n,t)=>n+conversations(t).length,0)}</b> conversations</span><span><b>${xp}</b> XP</span></p></div><div class="arch"><svg viewBox="-80 -80 160 220">${person(av,0,0,"ph")}</svg></div></header><nav class="chips">${["All",...Object.keys(GROUPS)].map(g=>`<button onclick="pick(this)">${g}</button>`).join("")}</nav>${m=="anis"?custom():""}<input id="q" placeholder="Search / খুঁজুন" style="width:100%"><div id="ls"></div>`;
+ app.innerHTML=`<header class="hero"><div><h1>${m=="list"?"কথা বলুন আত্মবিশ্বাসে":"Practice with "+esc(av.name)}</h1><p>Listen, repeat and roleplay in English, with বাংলা meaning on every line.</p><p class="stats"><span><b>100</b> topics</span><span><b>${TOPICS.reduce((n,t)=>n+conversations(t).length,0)}</b> conversations</span><span><b>${TOPICS.reduce((n,t)=>n+conversations(t).reduce((m,c)=>m+c.lines.length,0),0)}</b> sentences</span><span><b>${xp}</b> XP</span></p></div><div class="arch"><svg viewBox="-80 -80 160 220">${person(av,0,0,"ph")}</svg></div></header><nav class="chips">${["All",...Object.keys(GROUPS)].map(g=>`<button onclick="pick(this)">${g}</button>`).join("")}</nav>${m=="anis"?custom():""}<input id="q" placeholder="Search / খুঁজুন" style="width:100%"><div id="ls"></div>`;
  const draw=v=>{$("#ls").innerHTML=(m=="list"?`<button class="item" onclick="open_(-1)">⭐ ${INTERVIEW.title}<small>চাকরির ইন্টারভিউ</small></button>`:"")+TOPICS.map((t,i)=>(t.en+t.bn+t.group).toLowerCase().includes(v.toLowerCase())?`<button class="item" style="--h:${Object.keys(GROUPS).indexOf(t.group)*36}" onclick="topic(${i})">${EMOJI[i]} ${i+1}. ${t.en}<small>${t.bn} | ${t.group}</small></button>`:"").join("")};
  $("#q").oninput=e=>draw(e.target.value);draw(q);
 }
