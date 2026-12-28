@@ -20,7 +20,7 @@
 <div><b>How to practise</b><p>Listen, repeat, then roleplay. Use Google Chrome for the microphone.</p></div>
 </div><p class="copy">© 2026 Anis Conversation Assistant</p></footer>
 
-<script src="conversation.js"></script>
+<script src="conversation.js?v=91"></script>
 <script>
 const $=s=>document.querySelector(s), app=$("#app");
 const store={get(k,d){try{return JSON.parse(localStorage[k])??d}catch{return d}},set(k,v){try{localStorage[k]=JSON.stringify(v)}catch{}}};
@@ -80,17 +80,17 @@ function stage(){
  const [A,B]=cast(i),kid=i==0?`<g transform="translate(200 185) scale(.55)">${person({skin:SKIN[1],hair:HAIR[0],dress:SHIRT[4],long:0},0,0,"kid")}</g>`:"";
  return `<div class="stage" style="background:${wall}"><svg viewBox="0 0 400 300"><rect x="-600" y="230" width="1600" height="300" fill="#0002"/><rect x="145" y="12" width="110" height="90" rx="12" fill="#fff"/><text x="200" y="75" text-anchor="middle" font-size="48">${icon}</text>${person(A,90,120,"p0")}${person(B,310,120,"p1")}${kid}<rect x="20" y="262" width="360" height="14" rx="6" fill="#6b4632"/></svg></div>`;
 }
-const nextQ=()=>conv.ti>=0&&conv.j!=49&&conv.j!=59&&conv.j<69?`<div class="row"><button class="on" onclick="mode=='anis'?anis(conv.ti,conv.j+1):open_(conv.ti,conv.j+1)">Next</button></div>`:"";
+const nextQ=()=>conv.ti>=0&&conv.j<span(conv.j)[1]?`<div class="row"><button class="on" onclick="mode=='anis'?anis(conv.ti,conv.j+1):open_(conv.ti,conv.j+1)">Next</button></div>`:"";
 function anis(i,j){mode="anis";$("#t0").className="";$("#t1").className="on";open_(i,j);practice(1);scrollTo(0,0)}
 function pair(i,j){mode="list";$("#t0").className="on";$("#t1").className="";open_(i,j)}
-const span=j=>j<50?[0,49]:[50,69];
+const span=j=>{const s=SCENES[TOPICS[conv.ti].en];return s?[0,s.length-1]:j<50?[0,49]:[50,69]};
 function go(j){const i=conv.ti;open_(i,j);if(mode=="anis")practice(1);else watch()}
 function moves(){if(conv.ti<0)return "";const [a,b]=span(conv.j),n=conv.j;return `<div class="row"><button onclick="go(${n-1})" ${n==a?"disabled":""}>⏮ Prev</button><span>${n-a+1} / ${b-a+1}</span><button onclick="go(${n+1})" ${n==b?"disabled":""}>Next ⏭</button><button onclick="stop()">⏹ Stop</button></div>`}
-function listenAll(i){mode="list";$("#t0").className="on";$("#t1").className="";open_(i,50);watch()}
+function listenAll(i){mode="list";$("#t0").className="on";$("#t1").className="";open_(i,SCENES[TOPICS[i].en]?0:50);watch()}
 function stop(){run++;speechSynthesis?.cancel();if(rec){rec.onend=rec.onresult=null;rec.abort();rec=null}}
 function home(m,q=""){
  stop();mode=m;document.body.classList.remove("full");$("#t0").className=m=="list"?"on":"";$("#t1").className=m=="anis"?"on":"";
- app.innerHTML=`<header class="hero"><div><h1>${m=="list"?"কথা বলুন আত্মবিশ্বাসে":"Practice with "+esc(av.name)}</h1><p>Listen, repeat and roleplay in English, with বাংলা meaning on every line.</p><p class="stats"><span><b>100</b> topics</span><span><b>7000</b> conversations</span><span><b>${xp}</b> XP</span></p></div><div class="arch"><svg viewBox="-80 -80 160 220">${person(av,0,0,"ph")}</svg></div></header><nav class="chips">${["All",...Object.keys(GROUPS)].map(g=>`<button onclick="pick(this)">${g}</button>`).join("")}</nav>${m=="anis"?custom():""}<input id="q" placeholder="Search / খুঁজুন" style="width:100%"><div id="ls"></div>`;
+ app.innerHTML=`<header class="hero"><div><h1>${m=="list"?"কথা বলুন আত্মবিশ্বাসে":"Practice with "+esc(av.name)}</h1><p>Listen, repeat and roleplay in English, with বাংলা meaning on every line.</p><p class="stats"><span><b>100</b> topics</span><span><b>${TOPICS.reduce((n,t)=>n+conversations(t).length,0)}</b> conversations</span><span><b>${xp}</b> XP</span></p></div><div class="arch"><svg viewBox="-80 -80 160 220">${person(av,0,0,"ph")}</svg></div></header><nav class="chips">${["All",...Object.keys(GROUPS)].map(g=>`<button onclick="pick(this)">${g}</button>`).join("")}</nav>${m=="anis"?custom():""}<input id="q" placeholder="Search / খুঁজুন" style="width:100%"><div id="ls"></div>`;
  const draw=v=>{$("#ls").innerHTML=(m=="list"?`<button class="item" onclick="open_(-1)">⭐ ${INTERVIEW.title}<small>চাকরির ইন্টারভিউ</small></button>`:"")+TOPICS.map((t,i)=>(t.en+t.bn+t.group).toLowerCase().includes(v.toLowerCase())?`<button class="item" style="--h:${Object.keys(GROUPS).indexOf(t.group)*36}" onclick="topic(${i})">${EMOJI[i]} ${i+1}. ${t.en}<small>${t.bn} | ${t.group}</small></button>`:"").join("")};
  $("#q").oninput=e=>draw(e.target.value);draw(q);
 }
@@ -103,7 +103,7 @@ function custom(){
 function setAv(k,v){av[k]=v;store.set("anis",av);home("anis")}
 function topic(i){
  const t=TOPICS[i],list=conversations(t),rows=(a,b,f)=>list.slice(a,b).map((c,k)=>`<button class="item" onclick="${f}(${i},${a+k})">${c.title}<small>${c.lines[0].bn}</small></button>`).join("");
- document.body.classList.remove("full");app.innerHTML=`<button onclick="home(mode)">Back</button><h2>${t.en}<br><small>${t.bn}</small></h2><div class="row"><button class="on" onclick="anis(${i},0)">🎤 Practice with Anis</button></div>`+`<div class="row"><button class="on" onclick="listenAll(${i})">▶ Listen to all 20 roleplays</button></div><h3>Roleplay with Anis (10)</h3>`+rows(50,60,"anis")+`<h3>Two-person roleplay (10)</h3>`+rows(60,70,"pair")+`<h3>Questions and answers (50)</h3>`+rows(0,50,"open_");
+ document.body.classList.remove("full");if(SCENES[t.en]){app.innerHTML=`<button onclick="home(mode)">Back</button><h2>${t.en}<br><small>${t.bn}</small></h2><div class="row"><button class="on" onclick="anis(${i},0)">🎤 Practice with Anis</button><button class="on" onclick="listenAll(${i})">▶ Listen to all</button></div><h3>Real-life conversations</h3>`+rows(0,list.length,"open_");return}app.innerHTML=`<button onclick="home(mode)">Back</button><h2>${t.en}<br><small>${t.bn}</small></h2><div class="row"><button class="on" onclick="anis(${i},0)">🎤 Practice with Anis</button></div>`+`<div class="row"><button class="on" onclick="listenAll(${i})">▶ Listen to all 20 roleplays</button></div><h3>Roleplay with Anis (10)</h3>`+rows(50,60,"anis")+`<h3>Two-person roleplay (10)</h3>`+rows(60,70,"pair")+`<h3>Questions and answers (50)</h3>`+rows(0,50,"open_");
 }
 function open_(i,j){
  stop();conv=i<0?INTERVIEW:conversations(TOPICS[i])[j];conv.ti=i;conv.j=j;
@@ -151,7 +151,7 @@ function say(line,done){
 const card=(l,head)=>`<div class="card"><small>${head}</small><div class="en">${l.en.split(" ").map(w=>`<span class="w">${w}</span>`).join(" ")}</div><small>${l.bn}</small></div>`;
 function watch(n=0){
  if(n==0){stop();$("#app .stage")?.scrollIntoView?.({behavior:"smooth"})}
- const l=conv.lines[n];if(!l){if(conv.ti>=0&&conv.j>=50&&conv.j<69){const id=run;setTimeout(()=>id==run&&go(conv.j+1),1500);return}$("#box").innerHTML+=`<p class="row">শেষ। Now try roleplay.</p>`+nextQ();return}
+ const l=conv.lines[n];if(!l){if(conv.ti>=0&&(SCENES[TOPICS[conv.ti].en]||conv.j>=50)&&conv.j<span(conv.j)[1]){const id=run;setTimeout(()=>id==run&&go(conv.j+1),1500);return}$("#box").innerHTML+=`<p class="row">শেষ। Now try roleplay.</p>`+nextQ();return}
  $("#box").innerHTML=card(l,who(l)+" speaking");
  const id=run;say(l,()=>setTimeout(()=>id==run&&watch(n+1),800));
 }
