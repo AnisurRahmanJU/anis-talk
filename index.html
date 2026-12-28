@@ -132,7 +132,7 @@ function open_(i,j){
  document.body.classList.remove("full");app.innerHTML=`<button class="back" onclick="home(mode)">Back</button><h3>${conv.title}</h3>${stage()}<div class="panel">${moves()}
  <div class="row">Speed ${[.5,.75,1,1.25].map(s=>`<button class="sp ${s==speed?"on":""}" onclick="speed=${s};document.querySelectorAll('.sp').forEach(b=>b.classList.toggle('on',b==this))">${s}x</button>`).join("")}</div>
  ${mode=="list"?`<div class="row"><button class="on" onclick="watch()">▶ Watch and listen</button><button class="on" onclick="anis(conv.ti,conv.j)">🎤 Practice with Anis</button></div><div class="row" id="vbox">${roleMenus()}</div>`
- :`<div class="row"><button onclick="warm()">1. Warm-up</button><button onclick="practice(1)">2. Live talk</button><button onclick="fixer()">3. Fixer</button><button id="am" onclick="toggleMic()">${micLabel()}</button></div>`}
+ :`<div class="row"><button onclick="warm()">1. Warm-up</button><button onclick="practice(1)">2. Live talk</button><button id="am" onclick="toggleMic()">${micLabel()}</button></div>`}
  <div id="box">${conv.lines.map(l=>`<div class="card"><small>${who(l)}</small><div class="en">${l.en}</div><small>${l.bn}</small></div>`).join("")}</div></div>`;
  if(mode=="anis")talkHero();
  scores=[];
@@ -166,7 +166,7 @@ function roleplay(f,el){store.set(f?"vf":"vm",el.value);$("#vbox").innerHTML=rol
 function voiceBox(...list){return list.map(f=>`<div class="row"><label>${f?"Female":"Male"} voice (US) <select onchange="store.set('${f?"vf":"vm"}',this.value)">${choices(f).map((c,i)=>`<option value="${i}" ${i==+store.get(f?"vf":"vm",0)?"selected":""}>${esc(c.label)}</option>`).join("")}</select></label><button onclick="testVoice(${f})">🔊 Test</button></div>`).join("")}
 function testVoice(f){const u=new SpeechSynthesisUtterance(f?"Hello, I am ready to practice.":"Assalamu alaikum, I am Anis.");u.lang="en-US";speakAs(u,f);u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u)}
 function say(line,done){
- const id=run,p=$("#p"+(mode=="anis"?0:line.who)),ws=[...document.querySelectorAll("#box .w")];
+ const id=run,p=$("#p"+(mode=="anis"?0:line.who)),ws=line.quiet?[]:[...document.querySelectorAll("#box .w")];
  let k=0,ended=false;const light=n=>ws.forEach((w,i)=>w.classList.toggle("hi",i==n));
  p?.classList.add("talk");if(mode!="anis"&&window.innerWidth<600)document.querySelector("#app .stage svg")?.setAttribute("viewBox",line.who?"200 0 200 300":"0 0 200 300");light(0);
  const tick=setInterval(()=>light(Math.min(++k,ws.length-1)),380/speed);
@@ -179,14 +179,19 @@ function say(line,done){
 }
 const card=(l,head)=>`<div class="card"><small>${head}</small><div class="en">${l.en.split(" ").map(w=>`<span class="w">${w}</span>`).join(" ")}</div><small>${l.bn}</small></div>`;
 // full sentence stays on screen, with the word to practise highlighted
+const mark=w=>`<span style="background:#ffc857;color:#221600;border-radius:4px;padding:0 4px">${w}</span>`;
 function drillCard(l,head){
- const x=l.drill.l,words=x.en.split(" ").map(w=>w.toLowerCase().replace(/[^a-z0-9']/g,"")==l.en?`<span style="background:#ffc857;color:#221600;border-radius:4px;padding:0 4px">${w}</span>`:w).join(" ");
+ const x=l.drill.l,words=x.en.split(" ").map((w,i)=>i==l.at?mark(w):w).join(" ");
  return `<div class="card"><small>${head}</small><div class="en">${words}</div><small>${x.bn}</small><div class="row">Practise this word: <b>${l.en}</b></div></div>`;
 }
-// a skipped line that was never spoken also goes to Fixer
+// words already done are faded, the rest is highlighted
+function restCard(l,head){
+ const done=l.en.split(" ").slice(0,l.from).join(" ");
+ return `<div class="card"><small>${head}</small><div class="en"><span style="opacity:.4">${done}</span> ${mark(rest(l))}</div><small>${l.bn}</small></div>`;
+}
 function skip(){
- const l=phase[idx];if(!l.drill&&!scores.some(s=>s.l.en==l.en))scores.push({l,p:0,miss:[]});
- idx++;turn();
+ const l=phase[idx];if(!l.drill&&!scores.some(s=>s.l.en==l.en))scores.push({l,p:0});
+ nextStep();
 }
 function watch(n=0){
  if(n==0){stop();$("#app .stage")?.scrollIntoView?.({behavior:"smooth"})}
@@ -195,34 +200,39 @@ function watch(n=0){
  const id=run;say(l,()=>setTimeout(()=>id==run&&watch(n+1),800));
 }
 function warm(){stop();me=-1;phase=conv.lines.map(l=>({...l}));idx=0;turn()}
-function practice(role){stop();me=role;phase=conv.lines;idx=0;scores=[];turn()}
-function fixer(){
- const weak=scores.filter(s=>s.miss.length||s.p<80);
- if(!weak.length){$("#box").innerHTML=`<p class="card">No mistakes yet. Do Live talk first.<small>আগে Live talk অনুশীলন করুন।</small></p>`;return}
- stop();me=-1;idx=0;
- phase=weak.flatMap(s=>[...[...new Set(s.miss)].map(w=>({en:w,bn:s.l.bn,who:s.l.who,drill:s,tries:0})),{...s.l}]);
+function practice(role){stop();me=role;phase=conv.lines.slice();idx=0;scores=[];turn()}
+const bare=w=>w.toLowerCase().replace(/[^a-z0-9']/g,"");
+const rest=l=>l.en.split(" ").slice(l.from||0).join(" ");
+// after the highlighted word, carry on with the rest of the sentence; then the next sentence
+function nextStep(){
+ const l=phase[idx],from=l.drill?l.at+1:0;
+ if(l.drill&&l.drill.l.en.split(" ").slice(from).some(bare))phase[idx]={...l.drill.l,from};else idx++;
  turn();
+}
+const openMic=id=>{const m=$("#mic");if(id==run&&mode=="anis"&&m&&!m.classList.contains("live"))listen()};
+function sayRest(l){
+ stop();$("#mic")?.classList.remove("live");const id=run;
+ say({en:"Now continue.",who:l.who,quiet:true},()=>setTimeout(()=>openMic(id),500));
 }
 // Anis says the word twice, then "Now practice it", then the mic opens by itself
 function drill(l){
  stop();$("#mic")?.classList.remove("live");
  const id=run,word={en:l.en,who:l.who},later=f=>()=>setTimeout(()=>id==run&&f(),500);
- const openMic=()=>{const m=$("#mic");if(id==run&&mode=="anis"&&m&&!m.classList.contains("live"))listen()};
- say(word,later(()=>say(word,later(()=>say({en:"Now practice it.",who:l.who},later(openMic))))));
+ say(word,later(()=>say(word,later(()=>say({en:"Now practice it.",who:l.who},later(()=>openMic(id)))))));
 }
 function turn(){
  stop();const l=phase[idx];
  if(!l){const a=scores.length?Math.round(scores.reduce((s,x)=>s+x.p,0)/scores.length):0;$("#box").innerHTML=`<div class="card"><div class="en">Finished</div>Accuracy ${a}% | ${xp} XP${nextQ()}</div>`;return}
  const mine=me<0||l.who==me;
- $("#box").innerHTML=(l.drill?drillCard:card)(l,`${idx+1}/${phase.length} · ${mine?"Your turn, say this sentence":"Listen"} · ${xp} XP`)+(mine?`<div id="heard" class="row">Tap the mic and speak</div><div class="row"><button onclick="hear()">🔊 Hear line</button><button id="mic" class="mic" aria-label="Speak" onclick="listen()">🎤</button><button onclick="skip()">Next / Skip</button></div>`:"");
- if(l.drill)drill(l);else if(!mine)say(l,()=>{idx++;turn()});else if(me<0)say(l,autoListen);else autoListen();
+ $("#box").innerHTML=(l.drill?drillCard:l.from?restCard:card)(l,`${idx+1}/${phase.length} · ${l.drill?"Your turn, say the highlighted word":l.from?"Your turn, say the rest of the sentence":mine?"Your turn, say this sentence":"Listen"} · ${xp} XP`)+(mine?`<div id="heard" class="row">Tap the mic and speak</div><div class="row"><button onclick="hear()">🔊 Hear line</button><button id="mic" class="mic" aria-label="Speak" onclick="listen()">🎤</button><button onclick="skip()">Next / Skip</button></div>`:"");
+ if(l.drill)drill(l);else if(l.from)sayRest(l);else if(!mine)say(l,()=>{idx++;turn()});else if(me<0)say(l,autoListen);else autoListen();
 }
 const autoOn=()=>String(store.get("am",1))!="0";
 const micLabel=()=>autoOn()?"🎙 Auto mic: চালু":"🔇 Auto mic: বন্ধ";
 function micOff(){if(rec){rec.onend=rec.onresult=rec.onerror=null;rec.abort();rec=null}$("#mic")?.classList.remove("live")}
 function toggleMic(){store.set("am",autoOn()?0:1);$("#am").innerHTML=micLabel();if(!autoOn()){micOff();const h=$("#heard");if(h)h.textContent="Tap the mic and speak"}}
 function autoListen(){const id=run;setTimeout(()=>{const m=$("#mic");if(id==run&&mode=="anis"&&autoOn()&&m&&!m.classList.contains("live")&&(window.SpeechRecognition||window.webkitSpeechRecognition))listen()},300)}
-function hear(){const l=phase[idx];if(l.drill)return drill(l);stop();$("#mic")?.classList.remove("live");say(l,autoListen)}
+function hear(){const l=phase[idx];if(l.drill)return drill(l);stop();$("#mic")?.classList.remove("live");say(l.from?{en:rest(l),who:l.who,quiet:true}:l,autoListen)}
 function listen(){
  if($("#mic")?.classList.contains("live")){micOff();$("#heard").textContent="Tap the mic and speak";return}
  const R=window.SpeechRecognition||window.webkitSpeechRecognition,h=$("#heard");
@@ -236,17 +246,19 @@ function listen(){
   const got=clean(text),miss=want.filter(w=>{const i=got.indexOf(w);if(i<0)return true;got.splice(i,1);return false});
   if(l.drill){
    const ok=heard.some(t=>clean(t).includes(want[0]));
-   if(ok){l.drill.miss=l.drill.miss.filter(w=>w!=l.en);xp+=5;store.set("xp",xp)}else l.tries++;
-   const move=ok||l.tries>=3;
-   h.textContent=`Heard: "${text}" | ${ok?"Excellent!":move?"Let's move on":"Listen again"}`;
-   setTimeout(()=>{if(id==run){if(move){idx++;turn()}else drill(l)}},1500);
+   if(ok){xp+=5;store.set("xp",xp)}
+   h.textContent=`Heard: "${text}" | ${ok?"Excellent!":"Listen again, or tap Next / Skip"}`;
+   setTimeout(()=>{if(id==run)ok?nextStep():drill(l)},1500);
    return;
   }
-  const p=Math.round(100*(want.length-miss.length)/want.length);
-  const old=scores.find(s=>s.l.en==l.en);old?Object.assign(old,{p,miss}):scores.push({l,p,miss});
-  if(p>=60){xp+=10;store.set("xp",xp)}
-  h.textContent=`Heard: "${text}" | ${p}% ${p>=80?"Excellent!":p>=60?"Good":"Try again"}${miss.length?" | Practise: "+miss.join(", "):""}`;
-  if(p>=60)setTimeout(()=>{if(id==run){idx++;turn()}},1800);
+  const words=l.en.split(" "),from=l.from||0,left=clean(text);
+  let first=-1,total=0,right=0;
+  words.forEach((word,i)=>{const w=bare(word);if(i<from||!w)return;total++;const j=left.indexOf(w);if(j<0){if(first<0)first=i}else{left.splice(j,1);right++}});
+  const p=Math.round(100*right/total),old=scores.find(s=>s.l.en==l.en),entry=old||{l};
+  if(!from){entry.p=p;if(p>=60){xp+=10;store.set("xp",xp)}}
+  if(!old)scores.push(entry);
+  h.textContent=`Heard: "${text}" | ${first<0?"Excellent!":"Practise: "+bare(words[first])}`;
+  setTimeout(()=>{if(id!=run)return;if(first<0)return nextStep();phase[idx]={en:bare(words[first]),bn:l.bn,who:l.who,drill:entry,at:first};turn()},1800);
  };
  rec.onerror=e=>h.textContent="Mic error: "+e.error+". Allow the microphone and try again.";
  rec.onend=()=>$("#mic")?.classList.remove("live");
