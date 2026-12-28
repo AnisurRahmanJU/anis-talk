@@ -113,7 +113,7 @@ function open_(i,j){
  document.body.classList.toggle("full",mode=="anis");app.innerHTML=`<button class="back" onclick="home(mode)">Back</button><h3>${conv.title}</h3>${stage()}<div class="panel">${moves()}
  <div class="row">Speed ${[.5,.75,1,1.25].map(s=>`<button class="sp ${s==speed?"on":""}" onclick="speed=${s};document.querySelectorAll('.sp').forEach(b=>b.classList.toggle('on',b==this))">${s}x</button>`).join("")}</div>
  ${mode=="list"?`<div class="row"><button class="on" onclick="watch()">▶ Watch and listen</button><button class="on" onclick="anis(conv.ti,conv.j)">🎤 Practice with Anis</button></div><div class="row" id="vbox">${roleMenus()}</div>`
- :`<div class="row"><button onclick="warm()">1. Warm-up</button><button onclick="practice(1)">2. Live talk</button><button onclick="fixer()">3. Fixer</button></div>`}
+ :`<div class="row"><button onclick="warm()">1. Warm-up</button><button onclick="practice(1)">2. Live talk</button><button onclick="fixer()">3. Fixer</button><button id="am" onclick="toggleMic()">${micLabel()}</button></div>`}
  <div id="box">${conv.lines.map(l=>`<div class="card"><small>${who(l)}</small><div class="en">${l.en}</div><small>${l.bn}</small></div>`).join("")}</div></div>`;
  scores=[];
 }
@@ -169,10 +169,17 @@ function turn(){
  stop();const l=phase[idx];
  if(!l){const a=scores.length?Math.round(scores.reduce((s,x)=>s+x.p,0)/scores.length):0;$("#box").innerHTML=`<div class="card"><div class="en">Finished</div>Accuracy ${a}% | ${xp} XP${nextQ()}</div>`;return}
  const mine=me<0||l.who==me;
- $("#box").innerHTML=card(l,`${idx+1}/${phase.length} · ${mine?"Your turn, say this sentence":"Listen"} · ${xp} XP`)+(mine?`<div id="heard" class="row">Tap the mic and speak</div><div class="row"><button onclick="say(phase[idx])">🔊 Hear line</button><button id="mic" class="mic" aria-label="Speak" onclick="listen()">🎤</button><button onclick="idx++;turn()">Next / Skip</button></div>`:"");
- if(!mine)say(l,()=>{idx++;turn()});else if(me<0)say(l);
+ $("#box").innerHTML=card(l,`${idx+1}/${phase.length} · ${mine?"Your turn, say this sentence":"Listen"} · ${xp} XP`)+(mine?`<div id="heard" class="row">Tap the mic and speak</div><div class="row"><button onclick="hear()">🔊 Hear line</button><button id="mic" class="mic" aria-label="Speak" onclick="listen()">🎤</button><button onclick="idx++;turn()">Next / Skip</button></div>`:"");
+ if(!mine)say(l,()=>{idx++;turn()});else if(me<0)say(l,autoListen);else autoListen();
 }
+const autoOn=()=>String(store.get("am",1))!="0";
+const micLabel=()=>autoOn()?"🎙 Auto mic: চালু":"🔇 Auto mic: বন্ধ";
+function micOff(){if(rec){rec.onend=rec.onresult=rec.onerror=null;rec.abort();rec=null}$("#mic")?.classList.remove("live")}
+function toggleMic(){store.set("am",autoOn()?0:1);$("#am").innerHTML=micLabel();if(!autoOn()){micOff();const h=$("#heard");if(h)h.textContent="Tap the mic and speak"}}
+function autoListen(){const id=run;setTimeout(()=>{const m=$("#mic");if(id==run&&mode=="anis"&&autoOn()&&m&&!m.classList.contains("live")&&(window.SpeechRecognition||window.webkitSpeechRecognition))listen()},300)}
+function hear(){stop();$("#mic")?.classList.remove("live");say(phase[idx],autoListen)}
 function listen(){
+ if($("#mic")?.classList.contains("live")){micOff();$("#heard").textContent="Tap the mic and speak";return}
  const R=window.SpeechRecognition||window.webkitSpeechRecognition,h=$("#heard");
  if(!R){h.textContent="Mic check needs Google Chrome. Read aloud, then tap Next.";return}
  stop();const id=run,l=phase[idx];rec=new R();rec.lang="en-US";
