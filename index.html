@@ -4,6 +4,16 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Anis Conversation Assistant</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css">
+<style>
+/* practice page, styled like the home hero */
+.talkhero{margin:12px 0 16px}
+.talkhero h3{font-size:clamp(1.4rem,3.5vw,2.2rem);line-height:1.25;text-align:left;margin:0 0 14px}
+.talkhero .row{justify-content:flex-start}
+.talkhero button:not(.on):not(.mic){background:#ffffff1a}
+.talkhero .arch{align-self:end}
+.talkhero .arch svg{max-height:380px}
+@media(max-width:600px){.talkhero{display:flex;flex-direction:column-reverse}.talkhero h3{text-align:center}.talkhero .row{justify-content:center}.talkhero>div:first-child{padding-bottom:16px}.talkhero .arch{align-self:center;margin:0 auto 14px}}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><filter id="bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter><radialGradient id="iris" cy=".65"><stop offset="0" stop-color="#b77a45"/><stop offset="1" stop-color="#3a2012"/></radialGradient><radialGradient id="sh" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></radialGradient></svg>
@@ -76,7 +86,7 @@ const baseCast=cast;
 cast=i=>{const c=baseCast(i);c[0]={...c[0],long:0,beard:1};c[1]={...c[1],long:1,beard:0};return c};
 function stage(){
  const i=conv.ti,g=gi(i),icon=EMOJI[i<0?40:i],wall=ROLES[g][3];
- if(mode=="anis")return `<div class="stage" style="background:linear-gradient(${wall},#6b4a7d)"><svg viewBox="-90 -110 180 290"><text x="-62" y="-68" font-size="30" text-anchor="middle">${icon}</text><text x="62" y="-68" font-size="30" text-anchor="middle">${icon}</text>${person({...av,gear:ROLES[g][0]||ROLES[g][1]},0,0,"p0")}</svg></div>`;
+ if(mode=="anis")return `<div class="arch"><svg viewBox="-80 -80 160 220">${person({...av,gear:ROLES[g][0]||ROLES[g][1]},0,0,"p0")}</svg></div>`;
  const [A,B]=cast(i),kid=i==0?`<g transform="translate(200 185) scale(.55)">${person({skin:SKIN[1],hair:HAIR[0],dress:SHIRT[4],long:0},0,0,"kid")}</g>`:"";
  return `<div class="stage" style="background:${wall}"><svg viewBox="0 0 400 300"><rect x="-600" y="230" width="1600" height="300" fill="#0002"/><rect x="145" y="12" width="110" height="90" rx="12" fill="#fff"/><text x="200" y="75" text-anchor="middle" font-size="48">${icon}</text>${person(A,90,120,"p0")}${person(B,310,120,"p1")}${kid}<rect x="20" y="262" width="360" height="14" rx="6" fill="#6b4632"/></svg></div>`;
 }
@@ -107,12 +117,19 @@ function topic(i){
 }
 function open_(i,j){
  stop();conv=i<0?INTERVIEW:conversations(TOPICS[i])[j];conv.ti=i;conv.j=j;
- document.body.classList.toggle("full",mode=="anis");app.innerHTML=`<button class="back" onclick="home(mode)">Back</button><h3>${conv.title}</h3>${stage()}<div class="panel">${moves()}
+ document.body.classList.remove("full");app.innerHTML=`<button class="back" onclick="home(mode)">Back</button><h3>${conv.title}</h3>${stage()}<div class="panel">${moves()}
  <div class="row">Speed ${[.5,.75,1,1.25].map(s=>`<button class="sp ${s==speed?"on":""}" onclick="speed=${s};document.querySelectorAll('.sp').forEach(b=>b.classList.toggle('on',b==this))">${s}x</button>`).join("")}</div>
  ${mode=="list"?`<div class="row"><button class="on" onclick="watch()">▶ Watch and listen</button><button class="on" onclick="anis(conv.ti,conv.j)">🎤 Practice with Anis</button></div><div class="row" id="vbox">${roleMenus()}</div>`
  :`<div class="row"><button onclick="warm()">1. Warm-up</button><button onclick="practice(1)">2. Live talk</button><button onclick="fixer()">3. Fixer</button><button id="am" onclick="toggleMic()">${micLabel()}</button></div>`}
  <div id="box">${conv.lines.map(l=>`<div class="card"><small>${who(l)}</small><div class="en">${l.en}</div><small>${l.bn}</small></div>`).join("")}</div></div>`;
+ if(mode=="anis")talkHero();
  scores=[];
+}
+// move title and controls into a hero card beside the avatar
+function talkHero(){
+ const hero=document.createElement("section"),left=document.createElement("div");
+ hero.className="hero talkhero";left.append($("#app h3"),...document.querySelectorAll("#app .panel>.row"));
+ hero.append(left,$("#app .arch"));$("#app .back").after(hero);
 }
 // browsers don't report gender, so match well-known English voice names
 const VOICES={f:/x-(sfg|tpc|iob|iog)|female|zira|samantha|susan|hazel|aria|jenny|sonia|libby|victoria|karen|moira|tessa|heera|neerja|google us english/i,m:/x-(iom|iol|tpd)|\bmale\b|david|mark\b|george|guy|ryan|christopher|eric|daniel|alex\b|fred|ravi|prabhat|rishi|andrew|brian|steffan|roger|thomas|william|liam/i};
