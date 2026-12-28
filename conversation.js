@@ -89,3 +89,19 @@ conversations = topic => {
   const join = (sets, label) => sets.map((s, n) => ({ title: `${label} ${n + 1}: ${qa[s[0]].title}`, lines: s.flatMap(k => qa[k].lines) }));
   return [...qa, ...join(ANIS_SETS, "Anis"), ...join(PAIR_SETS, "Roleplay")];
 };
+
+// Home screen icon and install settings. Needs only anis.png in the same folder.
+(() => {
+  document.querySelectorAll('link[rel="manifest"],link[rel="icon"],link[rel="apple-touch-icon"]').forEach(e => e.remove());
+  const add = (tag, attrs) => document.head.appendChild(Object.assign(document.createElement(tag), attrs));
+  const icon = new URL("anis.png", location.href).href, page = location.href.split(/[?#]/)[0];
+  const manifest = {
+    name: "Anis Conversation Assistant", short_name: "Anis", start_url: page, scope: new URL("./", page).href,
+    display: "standalone", background_color: "#64216b", theme_color: "#64216b",
+    icons: ["any", "maskable"].map(purpose => ({ src: icon, sizes: "512x512", type: "image/png", purpose }))
+  };
+  add("link", { rel: "manifest", href: "data:application/manifest+json," + encodeURIComponent(JSON.stringify(manifest)) });
+  add("link", { rel: "icon", href: icon });
+  add("link", { rel: "apple-touch-icon", href: icon });
+  add("meta", { name: "theme-color", content: "#64216b" });
+})();
