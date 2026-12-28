@@ -176,15 +176,14 @@ function say(line,done){
  setTimeout(end,(ws.length*700+2500)/speed);
 }
 const card=(l,head)=>`<div class="card"><small>${head}</small><div class="en">${l.en.split(" ").map(w=>`<span class="w">${w}</span>`).join(" ")}</div><small>${l.bn}</small></div>`;
-// the sentence never changes: finished words turn green, the current word gets a soft underline
+// the sentence stays the same: finished words turn green, the restart word gets a soft underline
 function sentenceCard(l,head){
- const x=l.drill?l.drill.l:l,cut=l.drill?l.at:l.from;
- const words=x.en.split(" ").map((w,i)=>i<cut?`<span style="color:#7ee2a8">${w}</span>`:l.drill&&i==cut?`<span style="text-decoration:underline;text-underline-offset:6px">${w}</span>`:w).join(" ");
- return `<div class="card"><small>${head}</small><div class="en">${words}</div><small>${x.bn}</small></div>`;
+ const words=l.en.split(" ").map((w,i)=>i<l.from?`<span style="color:#7ee2a8">${w}</span>`:i==l.from?`<span style="text-decoration:underline;text-underline-offset:6px">${w}</span>`:w).join(" ");
+ return `<div class="card"><small>${head}</small><div class="en">${words}</div><small>${l.bn}</small></div>`;
 }
 function skip(){
- const l=phase[idx];if(!l.drill&&!scores.some(s=>s.l.en==l.en))scores.push({l,p:0});
- nextStep();
+ const l=phase[idx];if(!scores.some(s=>s.l.en==l.en))scores.push({l,p:0});
+ idx++;turn();
 }
 function watch(n=0){
  if(n==0){stop();$("#app .stage")?.scrollIntoView?.({behavior:"smooth"})}
@@ -195,36 +194,42 @@ function watch(n=0){
 function warm(){stop();me=-1;phase=conv.lines.map(l=>({...l}));idx=0;turn()}
 function practice(role){stop();me=role;phase=conv.lines.slice();idx=0;scores=[];turn()}
 const bare=w=>w.toLowerCase().replace(/[^a-z0-9']/g,"");
-const rest=l=>l.en.split(" ").slice(l.from||0).join(" ");
-// after the highlighted word, carry on with the rest of the sentence; then the next sentence
-function nextStep(){
- const l=phase[idx],from=l.drill?l.at+1:0;
- if(l.drill&&l.drill.l.en.split(" ").slice(from).some(bare))phase[idx]={...l.drill.l,from};else idx++;
- turn();
+// Compare the sentence (from word "from") with what was heard. A word counts as skipped only when
+// nothing was heard in its place; a different word there means it was just pronounced wrongly.
+function check(en,from,got){
+ const want=en.split(" ").map((w,i)=>({w:bare(w),i})).filter(x=>x.w&&x.i>=from),n=want.length,m=got.length;
+ const t=Array.from({length:n+1},()=>Array(m+1).fill(0));
+ for(let a=n-1;a>=0;a--)for(let b=m-1;b>=0;b--)t[a][b]=want[a].w==got[b]?t[a+1][b+1]+1:Math.max(t[a+1][b],t[a][b+1]);
+ let a=0,b=0,gap=null,extra=0,skipped=-1;
+ const close=()=>{if(gap!=null&&!extra&&skipped<0)skipped=gap;gap=null;extra=0};
+ while(a<n||b<m){
+  if(a<n&&b<m&&want[a].w==got[b]){close();a++;b++}
+  else if(b>=m||(a<n&&t[a+1][b]>=t[a][b+1])){if(gap==null)gap=want[a].i;a++}
+  else{extra++;b++}
+ }
+ close();
+ return {p:n?Math.round(100*t[0][0]/n):100,skipped};
 }
 const openMic=id=>{const m=$("#mic");if(id==run&&mode=="anis"&&m&&!m.classList.contains("live"))listen()};
-function sayRest(){
- stop();$("#mic")?.classList.remove("live");autoListen();
-}
-// Anis says the word twice, then the mic opens by itself
-function drill(l){
+// Anis says the skipped word twice, then the mic opens by itself
+function prompt2(l){
  stop();$("#mic")?.classList.remove("live");
- const id=run,word={en:l.en,who:l.who},later=f=>()=>setTimeout(()=>id==run&&f(),500);
+ const id=run,word={en:l.say,who:l.who},later=f=>()=>setTimeout(()=>id==run&&f(),500);
  say(word,later(()=>say(word,later(()=>openMic(id)))));
 }
 function turn(){
  stop();const l=phase[idx];
  if(!l){const a=scores.length?Math.round(scores.reduce((s,x)=>s+x.p,0)/scores.length):0;$("#box").innerHTML=`<div class="card"><div class="en">Finished</div>Accuracy ${a}% | ${xp} XP${nextQ()}</div>`;return}
  const mine=me<0||l.who==me;
- $("#box").innerHTML=(l.drill||l.from?sentenceCard:card)(l,`${idx+1}/${phase.length} · ${l.drill||l.from?"Your turn":mine?"Your turn, say this sentence":"Listen"} · ${xp} XP`)+(mine?`<div id="heard" class="row">Tap the mic and speak</div><div class="row"><button onclick="hear()">🔊 Hear line</button><button id="mic" class="mic" aria-label="Speak" onclick="listen()">🎤</button><button onclick="skip()">Next / Skip</button></div>`:"");
- if(l.drill)drill(l);else if(l.from)sayRest(l);else if(!mine)say(l,()=>{idx++;turn()});else if(me<0)say(l,autoListen);else autoListen();
+ $("#box").innerHTML=(l.say?sentenceCard:card)(l,`${idx+1}/${phase.length} · ${l.say?"Your turn":mine?"Your turn, say this sentence":"Listen"} · ${xp} XP`)+(mine?`<div id="heard" class="row">Tap the mic and speak</div><div class="row"><button onclick="hear()">🔊 Hear line</button><button id="mic" class="mic" aria-label="Speak" onclick="listen()">🎤</button><button onclick="skip()">Next / Skip</button></div>`:"");
+ if(l.say)prompt2(l);else if(!mine)say(l,()=>{idx++;turn()});else if(me<0)say(l,autoListen);else autoListen();
 }
 const autoOn=()=>String(store.get("am",1))!="0";
 const micLabel=()=>autoOn()?"🎙 Auto mic: চালু":"🔇 Auto mic: বন্ধ";
 function micOff(){if(rec){rec.onend=rec.onresult=rec.onerror=null;rec.abort();rec=null}$("#mic")?.classList.remove("live")}
 function toggleMic(){store.set("am",autoOn()?0:1);$("#am").innerHTML=micLabel();if(!autoOn()){micOff();const h=$("#heard");if(h)h.textContent="Tap the mic and speak"}}
 function autoListen(){const id=run;setTimeout(()=>{const m=$("#mic");if(id==run&&mode=="anis"&&autoOn()&&m&&!m.classList.contains("live")&&(window.SpeechRecognition||window.webkitSpeechRecognition))listen()},300)}
-function hear(){const l=phase[idx];if(l.drill)return drill(l);stop();$("#mic")?.classList.remove("live");say(l.from?{en:rest(l),who:l.who,quiet:true}:l,autoListen)}
+function hear(){const l=phase[idx];if(l.say)return prompt2(l);stop();$("#mic")?.classList.remove("live");say(l,autoListen)}
 function listen(){
  if($("#mic")?.classList.contains("live")){micOff();$("#heard").textContent="Tap the mic and speak";return}
  const R=window.SpeechRecognition||window.webkitSpeechRecognition,h=$("#heard");
@@ -232,25 +237,15 @@ function listen(){
  stop();const id=run,l=phase[idx];rec=new R();rec.lang="en-US";
  const clean=s=>s.toLowerCase().replace(/[^a-z0-9' ]/g,"").split(/\s+/).filter(Boolean);
  $("#mic").classList.add("live");h.textContent="Listening…";
- if(l.drill)rec.maxAlternatives=3;
  rec.onresult=e=>{
-  const heard=[...e.results[0]].map(a=>a.transcript),text=heard[0],want=clean(l.en);
-  const got=clean(text),miss=want.filter(w=>{const i=got.indexOf(w);if(i<0)return true;got.splice(i,1);return false});
-  if(l.drill){
-   const ok=heard.some(t=>clean(t).includes(want[0]));
-   if(ok){xp+=5;store.set("xp",xp)}
-   h.textContent=`Heard: "${text}" | ${ok?"Excellent!":"Listen again, or tap Next / Skip"}`;
-   setTimeout(()=>{if(id==run)ok?nextStep():drill(l)},1500);
-   return;
-  }
-  const words=l.en.split(" "),from=l.from||0,left=clean(text);
-  let first=-1,total=0,right=0;
-  words.forEach((word,i)=>{const w=bare(word);if(i<from||!w)return;total++;const j=left.indexOf(w);if(j<0){if(first<0)first=i}else{left.splice(j,1);right++}});
-  const p=Math.round(100*right/total),old=scores.find(s=>s.l.en==l.en),entry=old||{l};
-  if(!from){entry.p=p;if(p>=60){xp+=10;store.set("xp",xp)}}
-  if(!old)scores.push(entry);
-  h.textContent=`Heard: "${text}" | ${first<0?"Excellent!":"Listen"}`;
-  setTimeout(()=>{if(id!=run)return;if(first<0)return nextStep();phase[idx]={en:bare(words[first]),bn:l.bn,who:l.who,drill:entry,at:first};turn()},1800);
+  const text=e.results[0][0].transcript,{p,skipped}=check(l.en,l.from||0,clean(text));
+  const old=scores.find(s=>s.l.en==l.en);
+  if(!l.say){old?old.p=p:scores.push({l,p});if(p>=60){xp+=10;store.set("xp",xp)}}
+  h.textContent=`Heard: "${text}" | ${p}% ${p>=80?"Excellent!":p>=60?"Good":"Try again"}`;
+  // the same skipped word is prompted at most twice, so nobody gets stuck on it
+  const tries=skipped==l.from?(l.tries||0)+1:1;
+  if(skipped>=0&&tries<=2)setTimeout(()=>{if(id==run){phase[idx]={...l,from:skipped,say:bare(l.en.split(" ")[skipped]),tries};turn()}},1500);
+  else if(p>=60)setTimeout(()=>{if(id==run){idx++;turn()}},1800);
  };
  rec.onerror=e=>h.textContent="Mic error: "+e.error+". Allow the microphone and try again.";
  rec.onend=()=>$("#mic")?.classList.remove("live");
