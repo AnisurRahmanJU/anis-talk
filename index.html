@@ -164,27 +164,37 @@ function roleMenus(){return [false,true].map(f=>{const n=f?"Female":"Male",cur=+
 function roleplay(f,el){store.set(f?"vf":"vm",el.value);$("#vbox").innerHTML=roleMenus();practice(f?1:0)}
 function voiceBox(...list){return list.map(f=>`<div class="row"><label>${f?"Female":"Male"} voice (US) <select onchange="store.set('${f?"vf":"vm"}',this.value)">${choices(f).map((c,i)=>`<option value="${i}" ${i==+store.get(f?"vf":"vm",0)?"selected":""}>${esc(c.label)}</option>`).join("")}</select></label><button onclick="testVoice(${f})">🔊 Test</button></div>`).join("")}
 function testVoice(f){const u=new SpeechSynthesisUtterance(f?"Hello, I am ready to practice.":"Assalamu alaikum, I am Anis.");u.lang="en-US";speakAs(u,f);u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u)}
-// highlight follows the voice: word events when the voice sends them, otherwise an estimate that learns each voice's pace
-const pace={};
+// highlight follows the voice: word events when the voice sends them, otherwise a syllable estimate that
+// restarts at every phrase and learns each voice's pace
+const pace={};let queued=[]; // holding the utterances stops browsers dropping their events
+const syl=w=>/\d/.test(w)?2*w.replace(/\D/g,"").length:Math.max(1,(bare(w).replace(/e$/,"").match(/[aeiouy]+/g)||[]).length);
 function say(line,done){
  const id=run,p=$("#p"+(mode=="anis"?0:line.who)),ws=line.quiet?[]:[...document.querySelectorAll("#box .w")];
- const words=line.en.split(" "),rate=speed*.92,ms=words.map(w=>(140+60*bare(w).length+(/[.,!?;:]$/.test(w)?250:0))/rate),total=ms.reduce((a,b)=>a+b,0);
- let timer,ended=false,exact=false,began=0,key="";const light=n=>ws.forEach((w,i)=>w.classList.toggle("hi",i==n));
- const guess=n=>{light(n);if(n<words.length-1)timer=setTimeout(()=>guess(n+1),ms[n]*(pace[key]||1))};
- const start=()=>{if(ended||began)return;began=Date.now();if(!exact)guess(0)};
+ const words=line.en.split(" "),rate=speed*.92,ms=words.map(w=>(90+170*syl(w))/rate);
+ let timer,ended=false,exact=false,key="";const light=n=>ws.forEach((w,i)=>w.classList.toggle("hi",i==n));
+ const guess=(n,last)=>{light(n);if(n<last)timer=setTimeout(()=>guess(n+1,last),ms[n]*(pace[key]||1))};
+ const phrases=[];let from=0;words.forEach((w,i)=>{if(/[.,!?;:]$/.test(w)||i==words.length-1){phrases.push([from,i]);from=i+1}});
  p?.classList.add("talk");if(mode!="anis"&&window.innerWidth<600)document.querySelector("#app .stage svg")?.setAttribute("viewBox",line.who?"200 0 200 300":"0 0 200 300");light(-1);
  const end=()=>{if(ended)return;ended=true;clearTimeout(timer);p?.classList.remove("talk");if(id==run)done?.()};
- if(!window.speechSynthesis){start();return setTimeout(end,total)}
+ const limit=(words.length*700+phrases.length*600+2500)/speed;
+ if(!window.speechSynthesis){guess(0,words.length-1);return setTimeout(end,ms.reduce((a,b)=>a+b,0))}
  speechSynthesis.cancel();
- const u=new SpeechSynthesisUtterance(line.en);u.lang="en-US";speakAs(u,mode!="anis"&&line.who==1);u.rate=rate;
- key=u.voice?.name||"";
- u.onstart=start;
- u.onboundary=e=>{if(ended||(e.name&&e.name!="word"))return;exact=true;clearTimeout(timer);light(line.en.slice(0,e.charIndex+1).split(" ").length-1)};
- u.onend=()=>{if(!ended&&began&&!exact&&id==run&&words.length>3)pace[key]=Math.min(2,Math.max(.5,(Date.now()-began)/total));end()};
- u.onerror=end;speechSynthesis.speak(u);
+ let heard=false;
+ queued=phrases.map(([a,b],k)=>{
+  const text=words.slice(a,b+1).join(" "),u=new SpeechSynthesisUtterance(text);let began=0;
+  u.lang="en-US";speakAs(u,mode!="anis"&&line.who==1);u.rate=rate;key=u.voice?.name||"";
+  u.onstart=()=>{if(ended)return;heard=true;began=Date.now();clearTimeout(timer);if(!exact)guess(a,b)};
+  u.onboundary=e=>{if(ended||(e.name&&e.name!="word"))return;exact=true;clearTimeout(timer);light(a+text.slice(0,e.charIndex+1).split(" ").length-1)};
+  u.onend=()=>{
+   if(!ended&&began&&!exact&&id==run&&b-a>1){const r=(Date.now()-began)/ms.slice(a,b+1).reduce((x,y)=>x+y,0);pace[key]=Math.min(1.8,Math.max(.6,pace[key]?(pace[key]+r)/2:r))}
+   if(k==phrases.length-1)end();
+  };
+  u.onerror=end;return u;
+ });
+ queued.forEach(u=>speechSynthesis.speak(u));
  // some browsers never report the start or the end
- setTimeout(start,1200);
- setTimeout(end,(words.length*700+2500)/speed);
+ setTimeout(()=>{if(!ended&&!heard&&!exact)guess(0,words.length-1)},1500);
+ setTimeout(end,limit);
 }
 const card=(l,head)=>`<div class="card"><small>${head}</small><div class="en">${l.en.split(" ").map(w=>`<span class="w">${w}</span>`).join(" ")}</div><small>${l.bn}</small></div>`;
 // only correctly spoken words turn green; wrong ones stay white. "at" underlines the restart word
