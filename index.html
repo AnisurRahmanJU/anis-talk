@@ -76,7 +76,7 @@ function cast(i){
  return [{...(female?woman:man),dress:r[2],gear:r[0]},{...(female?man:woman),dress:SHIRT[n%5],gear:r[1]}];
 }
 const baseCast=cast;
-cast=i=>{const c=baseCast(i);if(i<0){c[0]={...c[0],long:0,beard:1};c[1]={...c[1],long:1,beard:0}}return c};
+cast=i=>{const c=baseCast(i);c[0]={...c[0],long:0,beard:1};c[1]={...c[1],long:1,beard:0};return c};
 function stage(){
  const i=conv.ti,g=gi(i),icon=EMOJI[i<0?40:i],wall=ROLES[g][3];
  if(mode=="anis")return `<div class="stage" style="background:linear-gradient(${wall},#6b4a7d)"><svg viewBox="-90 -110 180 290"><text x="-62" y="-68" font-size="30" text-anchor="middle">${icon}</text><text x="62" y="-68" font-size="30" text-anchor="middle">${icon}</text>${person({...av,gear:ROLES[g][0]||ROLES[g][1]},0,0,"p0")}</svg></div>`;
@@ -112,22 +112,23 @@ function open_(i,j){
  stop();conv=i<0?INTERVIEW:conversations(TOPICS[i])[j];conv.ti=i;conv.j=j;
  document.body.classList.toggle("full",mode=="anis");app.innerHTML=`<button class="back" onclick="home(mode)">Back</button><h3>${conv.title}</h3>${stage()}<div class="panel">${moves()}
  <div class="row">Speed ${[.5,.75,1,1.25].map(s=>`<button class="sp ${s==speed?"on":""}" onclick="speed=${s};document.querySelectorAll('.sp').forEach(b=>b.classList.toggle('on',b==this))">${s}x</button>`).join("")}</div>
- ${mode=="list"?`<div class="row"><button class="on" onclick="watch()">▶ Watch and listen</button><button class="on" onclick="anis(conv.ti,conv.j)">🎤 Practice with Anis</button><button onclick="practice(0)">Roleplay as A</button><button onclick="practice(1)">Roleplay as B</button></div>`
+ ${mode=="list"?`<div class="row"><button class="on" onclick="watch()">▶ Watch and listen</button><button class="on" onclick="anis(conv.ti,conv.j)">🎤 Practice with Anis</button><button onclick="practice(0)">Roleplay as A (male)</button><button onclick="practice(1)">Roleplay as B (female)</button></div>`
  :`<div class="row"><button onclick="warm()">1. Warm-up</button><button onclick="practice(1)">2. Live talk</button><button onclick="fixer()">3. Fixer</button></div>`}
  <div id="box">${conv.lines.map(l=>`<div class="card"><small>${l.who?"B":"A"}</small><div class="en">${l.en}</div><small>${l.bn}</small></div>`).join("")}</div></div>`;
  scores=[];
 }
 // browsers don't report gender, so match well-known English voice names
-const VOICES={f:/female|zira|samantha|susan|hazel|aria|jenny|sonia|libby|victoria|karen|moira|tessa|heera|neerja|google us english/i,m:/\bmale\b|david|mark\b|george|guy|ryan|christopher|eric|daniel|alex\b|fred|ravi|prabhat|rishi|andrew|brian|steffan|roger|thomas|william|liam/i};
+const VOICES={f:/x-(sfg|tpc|iob|iog)|female|zira|samantha|susan|hazel|aria|jenny|sonia|libby|victoria|karen|moira|tessa|heera|neerja|google us english/i,m:/x-(iom|iol|tpd)|\bmale\b|david|mark\b|george|guy|ryan|christopher|eric|daniel|alex\b|fred|ravi|prabhat|rishi|andrew|brian|steffan|roger|thomas|william|liam/i};
 window.speechSynthesis?.getVoices?.();
 const enVoices=()=>(window.speechSynthesis?.getVoices?.()||[]).filter(v=>/^en/i.test(v.lang));
 // 10 male and 10 female choices: installed US voices, then pitch variations of them
 function choices(female){
  const re=female?/female|zira|aria|jenny|michelle|ana\b|ava\b|emma|samantha|ashley|amber|cora|elizabeth|monica|nancy|sara|jane|google us english/i:VOICES.m;
- const base=enVoices().filter(v=>/en[-_]US/i.test(v.lang)&&re.test(v.name)).sort((a,b)=>/natural/i.test(b.name)-/natural/i.test(a.name));
+ const found=enVoices().filter(v=>re.test(v.name)),us=found.filter(v=>/en[-_]US/i.test(v.lang));
+ const base=(us.length?us:found).sort((a,b)=>/natural/i.test(b.name)-/natural/i.test(a.name));
  const tone=female?[1,1.08,.94,1.15,.9]:[.92,.86,1,.8,.96];
  return Array.from({length:10},(_,i)=>{const n=base.length||1,t=Math.floor(i/n),v=base[i%n];
-  const pitch=v?tone[t%5]+(t>4?.03:0):(female?1.2:.75)+(i-5)*.02;
+  const pitch=v?tone[t%5]+(t>4?.03:0):female?1.2+(i-5)*.02:.55+i*.015;
   const name=v?v.name.replace(/Microsoft |Online |\(Natural\)| - .*$/g,"").trim():"device voice";
   return {v,pitch,label:`${female?"Female":"Male"} ${i+1}: ${name}${t?" (tone "+(t+1)+")":""}`}});
 }
@@ -143,7 +144,7 @@ function say(line,done){
  const end=()=>{if(ended)return;ended=true;clearInterval(tick);p?.classList.remove("talk");if(id==run)done?.()};
  if(!window.speechSynthesis)return setTimeout(end,ws.length*400/speed);
  speechSynthesis.cancel();
- const u=new SpeechSynthesisUtterance(line.en);u.lang="en-US";u.rate=speed*.9;speakAs(u,mode!="anis"&&!!+cast(conv.ti)[line.who].long);u.rate=speed*.92;
+ const u=new SpeechSynthesisUtterance(line.en);u.lang="en-US";u.rate=speed*.9;speakAs(u,mode!="anis"&&line.who==1);u.rate=speed*.92;
  u.onend=u.onerror=end;speechSynthesis.speak(u);
  setTimeout(end,(ws.length*700+2500)/speed);
 }
