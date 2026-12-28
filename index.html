@@ -112,7 +112,7 @@ function open_(i,j){
  stop();conv=i<0?INTERVIEW:conversations(TOPICS[i])[j];conv.ti=i;conv.j=j;
  document.body.classList.toggle("full",mode=="anis");app.innerHTML=`<button class="back" onclick="home(mode)">Back</button><h3>${conv.title}</h3>${stage()}<div class="panel">${moves()}
  <div class="row">Speed ${[.5,.75,1,1.25].map(s=>`<button class="sp ${s==speed?"on":""}" onclick="speed=${s};document.querySelectorAll('.sp').forEach(b=>b.classList.toggle('on',b==this))">${s}x</button>`).join("")}</div>
- ${mode=="list"?`<div class="row"><button class="on" onclick="watch()">▶ Watch and listen</button><button class="on" onclick="anis(conv.ti,conv.j)">🎤 Practice with Anis</button><button onclick="practice(0)">Roleplay Male</button><button onclick="practice(1)">Roleplay Female</button></div><div id="vbox">${voiceBox(false,true)}</div>`
+ ${mode=="list"?`<div class="row"><button class="on" onclick="watch()">▶ Watch and listen</button><button class="on" onclick="anis(conv.ti,conv.j)">🎤 Practice with Anis</button></div><div class="row" id="vbox">${roleMenus()}</div>`
  :`<div class="row"><button onclick="warm()">1. Warm-up</button><button onclick="practice(1)">2. Live talk</button><button onclick="fixer()">3. Fixer</button></div>`}
  <div id="box">${conv.lines.map(l=>`<div class="card"><small>${who(l)}</small><div class="en">${l.en}</div><small>${l.bn}</small></div>`).join("")}</div></div>`;
  scores=[];
@@ -135,6 +135,8 @@ function choices(female){
 const picked=female=>choices(female)[+store.get(female?"vf":"vm",0)]||choices(female)[0];
 function speakAs(u,female){const c=picked(female);if(c.v){u.voice=c.v;u.lang=c.v.lang}u.pitch=c.pitch}
 const who=l=>l.who?"Female":"Male";
+function roleMenus(){return [false,true].map(f=>{const n=f?"Female":"Male",cur=+store.get(f?"vf":"vm",0);return `<select aria-label="Roleplay ${n}" style="flex:1;min-width:0;padding-left:8px;padding-right:2px;font-size:.9em" onchange="roleplay(${f},this)"><option value="" selected disabled hidden>Roleplay ${n}</option>${choices(f).map((c,i)=>`<option value="${i}">${i==cur?"✓ ":""}${esc(c.label)}</option>`).join("")}</select>`}).join("")}
+function roleplay(f,el){store.set(f?"vf":"vm",el.value);$("#vbox").innerHTML=roleMenus();practice(f?1:0)}
 function voiceBox(...list){return list.map(f=>`<div class="row"><label>${f?"Female":"Male"} voice (US) <select onchange="store.set('${f?"vf":"vm"}',this.value)">${choices(f).map((c,i)=>`<option value="${i}" ${i==+store.get(f?"vf":"vm",0)?"selected":""}>${esc(c.label)}</option>`).join("")}</select></label><button onclick="testVoice(${f})">🔊 Test</button></div>`).join("")}
 function testVoice(f){const u=new SpeechSynthesisUtterance(f?"Hello, I am ready to practice.":"Assalamu alaikum, I am Anis.");u.lang="en-US";speakAs(u,f);u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u)}
 function say(line,done){
@@ -189,7 +191,7 @@ function listen(){
  rec.start();
 }
 home("list");
-if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{if(mode=="anis"&&document.querySelector("#q"))home("anis");const v=document.querySelector("#vbox");if(v)v.innerHTML=voiceBox(false,true)};
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{if(mode=="anis"&&document.querySelector("#q"))home("anis");const v=document.querySelector("#vbox");if(v)v.innerHTML=roleMenus()};
 </script>
 </body>
 </html>
