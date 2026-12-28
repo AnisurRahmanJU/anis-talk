@@ -28,10 +28,7 @@ let av=store.get("anis",{name:"Anis",skin:"#d99a75",hair:"#17100d",dress:"#243b6
 Object.assign(av,{name:"Anis",beard:"1",long:"0",long_beard:1,tupi:1});
 let xp=store.get("xp",0), mode="list", conv, speed=1, run=0, rec, idx, me, phase, scores=[];
 
-let photo=false;
-if(typeof Image!="undefined"){const im=new Image();im.onload=()=>{photo=true;home(mode)};im.src="anis.png"}
 function person(o,x,y,id){
- if(o===av&&photo)return `<g id="${id}" transform="translate(${x} ${y})"><image class="photo" href="anis.png" x="-90" y="-65" width="180" height="180"/></g>`;
  const eye=c=>`<g class="eye"><path d="M${c-9} -6Q${c} -13 ${c+9} -6Q${c} 1 ${c-9} -6Z" fill="#fff"/><circle cx="${c}" cy="-6" r="4.4" fill="url(#iris)" stroke="#24120a" stroke-width=".8"/><circle cx="${c}" cy="-6" r="2" fill="#120a06"/><circle cx="${c+1.5}" cy="-7.5" r="1.1" fill="#fff"/><path d="M${c-10} -6Q${c} -15 ${c+10} -7" fill="none" stroke="#2a1710" stroke-width="1.8"/></g><path d="M${c-11} -17Q${c} -23 ${c+11} -18" fill="none" stroke="${o.hair}" stroke-width="${+o.long?2.4:5}" stroke-linecap="round"/>`;
  const both=(d,f)=>`<path d="${d}" fill="${f}"/><path d="${d}" fill="url(#sh)"/>`;
  return `<g id="${id}" transform="translate(${x} ${y})">
