@@ -175,23 +175,32 @@ function watch(n=0){
 function warm(){stop();me=-1;phase=conv.lines.map(l=>({...l}));idx=0;turn()}
 function practice(role){stop();me=role;phase=conv.lines;idx=0;scores=[];turn()}
 function fixer(){
- const weak=scores.filter(s=>s.p<80).map(s=>({...s.l}));
- if(!weak.length){$("#box").innerHTML=`<p class="card">No weak lines yet. Do Live talk first.<small>আগে Live talk অনুশীলন করুন।</small></p>`;return}
- stop();me=-1;phase=weak;idx=0;turn();
+ const weak=scores.filter(s=>s.miss.length||s.p<80);
+ if(!weak.length){$("#box").innerHTML=`<p class="card">No mistakes yet. Do Live talk first.<small>আগে Live talk অনুশীলন করুন।</small></p>`;return}
+ stop();me=-1;idx=0;
+ phase=weak.flatMap(s=>[...[...new Set(s.miss)].map(w=>({en:w,bn:s.l.bn,who:s.l.who,drill:s,tries:0})),{...s.l}]);
+ turn();
+}
+// Anis says the word twice, then "Now practice it", then the mic opens by itself
+function drill(l){
+ stop();$("#mic")?.classList.remove("live");
+ const id=run,word={en:l.en,who:l.who},later=f=>()=>setTimeout(()=>id==run&&f(),500);
+ const openMic=()=>{const m=$("#mic");if(id==run&&mode=="anis"&&m&&!m.classList.contains("live"))listen()};
+ say(word,later(()=>say(word,later(()=>say({en:"Now practice it.",who:l.who},later(openMic))))));
 }
 function turn(){
  stop();const l=phase[idx];
  if(!l){const a=scores.length?Math.round(scores.reduce((s,x)=>s+x.p,0)/scores.length):0;$("#box").innerHTML=`<div class="card"><div class="en">Finished</div>Accuracy ${a}% | ${xp} XP${nextQ()}</div>`;return}
  const mine=me<0||l.who==me;
  $("#box").innerHTML=card(l,`${idx+1}/${phase.length} · ${mine?"Your turn, say this sentence":"Listen"} · ${xp} XP`)+(mine?`<div id="heard" class="row">Tap the mic and speak</div><div class="row"><button onclick="hear()">🔊 Hear line</button><button id="mic" class="mic" aria-label="Speak" onclick="listen()">🎤</button><button onclick="idx++;turn()">Next / Skip</button></div>`:"");
- if(!mine)say(l,()=>{idx++;turn()});else if(me<0)say(l,autoListen);else autoListen();
+ if(l.drill)drill(l);else if(!mine)say(l,()=>{idx++;turn()});else if(me<0)say(l,autoListen);else autoListen();
 }
 const autoOn=()=>String(store.get("am",1))!="0";
 const micLabel=()=>autoOn()?"🎙 Auto mic: চালু":"🔇 Auto mic: বন্ধ";
 function micOff(){if(rec){rec.onend=rec.onresult=rec.onerror=null;rec.abort();rec=null}$("#mic")?.classList.remove("live")}
 function toggleMic(){store.set("am",autoOn()?0:1);$("#am").innerHTML=micLabel();if(!autoOn()){micOff();const h=$("#heard");if(h)h.textContent="Tap the mic and speak"}}
 function autoListen(){const id=run;setTimeout(()=>{const m=$("#mic");if(id==run&&mode=="anis"&&autoOn()&&m&&!m.classList.contains("live")&&(window.SpeechRecognition||window.webkitSpeechRecognition))listen()},300)}
-function hear(){stop();$("#mic")?.classList.remove("live");say(phase[idx],autoListen)}
+function hear(){const l=phase[idx];if(l.drill)return drill(l);stop();$("#mic")?.classList.remove("live");say(l,autoListen)}
 function listen(){
  if($("#mic")?.classList.contains("live")){micOff();$("#heard").textContent="Tap the mic and speak";return}
  const R=window.SpeechRecognition||window.webkitSpeechRecognition,h=$("#heard");
@@ -199,12 +208,22 @@ function listen(){
  stop();const id=run,l=phase[idx];rec=new R();rec.lang="en-US";
  const clean=s=>s.toLowerCase().replace(/[^a-z0-9' ]/g,"").split(/\s+/).filter(Boolean);
  $("#mic").classList.add("live");h.textContent="Listening…";
+ if(l.drill)rec.maxAlternatives=3;
  rec.onresult=e=>{
-  const text=e.results[0][0].transcript,got=clean(text),want=clean(l.en);
-  const p=Math.round(100*want.filter(w=>{const i=got.indexOf(w);if(i<0)return false;got.splice(i,1);return true}).length/want.length);
-  const old=scores.find(s=>s.l.en==l.en);old?old.p=p:scores.push({l,p});
+  const heard=[...e.results[0]].map(a=>a.transcript),text=heard[0],want=clean(l.en);
+  const got=clean(text),miss=want.filter(w=>{const i=got.indexOf(w);if(i<0)return true;got.splice(i,1);return false});
+  if(l.drill){
+   const ok=heard.some(t=>clean(t).includes(want[0]));
+   if(ok){l.drill.miss=l.drill.miss.filter(w=>w!=l.en);xp+=5;store.set("xp",xp)}else l.tries++;
+   const move=ok||l.tries>=3;
+   h.textContent=`Heard: "${text}" | ${ok?"Excellent!":move?"Let's move on":"Listen again"}`;
+   setTimeout(()=>{if(id==run){if(move){idx++;turn()}else drill(l)}},1500);
+   return;
+  }
+  const p=Math.round(100*(want.length-miss.length)/want.length);
+  const old=scores.find(s=>s.l.en==l.en);old?Object.assign(old,{p,miss}):scores.push({l,p,miss});
   if(p>=60){xp+=10;store.set("xp",xp)}
-  h.textContent=`Heard: "${text}" | ${p}% ${p>=80?"Excellent!":p>=60?"Good":"Try again"}`;
+  h.textContent=`Heard: "${text}" | ${p}% ${p>=80?"Excellent!":p>=60?"Good":"Try again"}${miss.length?" | Practise: "+miss.join(", "):""}`;
   if(p>=60)setTimeout(()=>{if(id==run){idx++;turn()}},1800);
  };
  rec.onerror=e=>h.textContent="Mic error: "+e.error+". Allow the microphone and try again.";
