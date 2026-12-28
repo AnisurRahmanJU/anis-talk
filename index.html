@@ -176,9 +176,10 @@ function say(line,done){
  setTimeout(end,(ws.length*700+2500)/speed);
 }
 const card=(l,head)=>`<div class="card"><small>${head}</small><div class="en">${l.en.split(" ").map(w=>`<span class="w">${w}</span>`).join(" ")}</div><small>${l.bn}</small></div>`;
-// the sentence stays the same: finished words turn green, the restart word gets a soft underline
+// only correctly spoken words turn green; wrong ones stay white. "at" underlines the restart word
+const paint=(en,good,at)=>en.split(" ").map((w,i)=>good.includes(i)?`<span style="color:#7ee2a8">${w}</span>`:i==at?`<span style="text-decoration:underline;text-underline-offset:6px">${w}</span>`:w).join(" ");
 function sentenceCard(l,head){
- const words=l.en.split(" ").map((w,i)=>i<l.from?`<span style="color:#7ee2a8">${w}</span>`:i==l.from?`<span style="text-decoration:underline;text-underline-offset:6px">${w}</span>`:w).join(" ");
+ const words=paint(l.en,l.good,l.from);
  return `<div class="card"><small>${head}</small><div class="en">${words}</div><small>${l.bn}</small></div>`;
 }
 function skip(){
@@ -200,15 +201,15 @@ function check(en,from,got){
  const want=en.split(" ").map((w,i)=>({w:bare(w),i})).filter(x=>x.w&&x.i>=from),n=want.length,m=got.length;
  const t=Array.from({length:n+1},()=>Array(m+1).fill(0));
  for(let a=n-1;a>=0;a--)for(let b=m-1;b>=0;b--)t[a][b]=want[a].w==got[b]?t[a+1][b+1]+1:Math.max(t[a+1][b],t[a][b+1]);
- let a=0,b=0,gap=null,extra=0,skipped=-1;
+ let a=0,b=0,gap=null,extra=0,skipped=-1;const hit=[];
  const close=()=>{if(gap!=null&&!extra&&skipped<0)skipped=gap;gap=null;extra=0};
  while(a<n||b<m){
-  if(a<n&&b<m&&want[a].w==got[b]){close();a++;b++}
+  if(a<n&&b<m&&want[a].w==got[b]){close();hit.push(want[a].i);a++;b++}
   else if(b>=m||(a<n&&t[a+1][b]>=t[a][b+1])){if(gap==null)gap=want[a].i;a++}
   else{extra++;b++}
  }
  close();
- return {p:n?Math.round(100*t[0][0]/n):100,skipped};
+ return {p:n?Math.round(100*t[0][0]/n):100,skipped,hit};
 }
 const openMic=id=>{const m=$("#mic");if(id==run&&mode=="anis"&&m&&!m.classList.contains("live"))listen()};
 // Anis says the skipped word twice, then the mic opens by itself
@@ -238,14 +239,15 @@ function listen(){
  const clean=s=>s.toLowerCase().replace(/[^a-z0-9' ]/g,"").split(/\s+/).filter(Boolean);
  $("#mic").classList.add("live");h.textContent="Listening…";
  rec.onresult=e=>{
-  const text=e.results[0][0].transcript,{p,skipped}=check(l.en,l.from||0,clean(text));
+  const text=e.results[0][0].transcript,{p,skipped,hit}=check(l.en,l.from||0,clean(text));
   const old=scores.find(s=>s.l.en==l.en);
   if(!l.say){old?old.p=p:scores.push({l,p});if(p>=60){xp+=10;store.set("xp",xp)}}
-  h.textContent=`Heard: "${text}" | ${p}% ${p>=80?"Excellent!":p>=60?"Good":"Try again"}`;
+  h.textContent=`Heard: "${text}" | ${p}% ${p>=80?"Excellent!":p>=60?"Good":"Keep practising"}`;
+  const good=[...(l.good||[]),...hit];$("#box .en").innerHTML=paint(l.en,good);
   // the same skipped word is prompted at most twice, so nobody gets stuck on it
   const tries=skipped==l.from?(l.tries||0)+1:1;
-  if(skipped>=0&&tries<=2)setTimeout(()=>{if(id==run){phase[idx]={...l,from:skipped,say:bare(l.en.split(" ")[skipped]),tries};turn()}},1500);
-  else if(p>=60)setTimeout(()=>{if(id==run){idx++;turn()}},1800);
+  if(skipped>=0&&tries<=2)setTimeout(()=>{if(id==run){phase[idx]={...l,from:skipped,say:bare(l.en.split(" ")[skipped]),tries,good};turn()}},1500);
+  else setTimeout(()=>{if(id==run){idx++;turn()}},2500);
  };
  rec.onerror=e=>h.textContent="Mic error: "+e.error+". Allow the microphone and try again.";
  rec.onend=()=>$("#mic")?.classList.remove("live");
