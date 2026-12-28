@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Anis Conversation Assistant</title>
+<title>Anis Talk</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css">
 <style>
 /* practice page, styled like the home hero */
@@ -16,33 +16,31 @@
 /* phone: logo and menu on one line */
 @media(max-width:600px){
 .site-header .bar{flex-wrap:nowrap;gap:6px;padding:8px}
-.logo{gap:6px;flex-shrink:0}
-.logo svg{width:34px;height:34px}
-.logo span{font-size:0}
-.logo b{font-size:1rem}
+.logo{gap:4px;flex-shrink:0}
+.logo svg{width:30px;height:30px}
+.logo span{font-size:.95rem;white-space:nowrap}
 .site-header nav{flex-wrap:nowrap;gap:2px;min-width:0;overflow-x:auto}
-.site-header nav button{white-space:nowrap;font-size:.75rem;padding:6px 7px}
+.site-header nav button{white-space:nowrap;font-size:.7rem;padding:6px 5px}
 body:not(.full) #app>.stage{scroll-margin-top:70px}
 }
-@media(max-width:389px){.logo span{display:none}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><filter id="bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter><radialGradient id="iris" cy=".65"><stop offset="0" stop-color="#b77a45"/><stop offset="1" stop-color="#3a2012"/></radialGradient><radialGradient id="sh" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></radialGradient></svg>
 <header class="site-header"><div class="bar">
-<a class="logo" aria-label="Anis Conversation Assistant home" href="#" onclick="home('list');return false"><svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><rect width="48" height="48" rx="15" fill="#ff4f7b"/><path d="M9 14q0-4 4-4h22q4 0 4 4v15q0 4-4 4H22l-9 7v-7q-4 0-4-4Z" fill="#fff"/><path d="M17 27l7-12 7 12M20 23h8" fill="none" stroke="#3a1d6e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Anis</b> Conversation Assistant</span></a>
+<a class="logo" aria-label="Anis Talk home" href="#" onclick="home('list');return false"><svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><rect width="48" height="48" rx="15" fill="#ff4f7b"/><path d="M9 14q0-4 4-4h22q4 0 4 4v15q0 4-4 4H22l-9 7v-7q-4 0-4-4Z" fill="#fff"/><path d="M17 27l7-12 7 12M20 23h8" fill="none" stroke="#3a1d6e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Anis</b> Talk</span></a>
 <nav aria-label="Main"><button id="t0" onclick="home('list')">Conversations</button><button id="t1" onclick="home('anis')">Anis Assistant</button><button onclick="home('list');document.querySelector('.chips').scrollIntoView({behavior:'smooth'})">Categories</button></nav>
 </div></header>
 <main>
 <div id="app"></div>
 </main>
 <footer class="site-footer"><div class="bar">
-<div><b>Anis Conversation Assistant</b><p>প্রতিদিন একটু অনুশীলন, আত্মবিশ্বাসে ইংরেজি বলা।</p></div>
+<div><b>Anis Talk</b><p>প্রতিদিন একটু অনুশীলন, আত্মবিশ্বাসে ইংরেজি বলা।</p></div>
 <div><b>Learn</b><a href="#" onclick="home('list');scrollTo(0,0);return false">100 topics</a><a href="#" onclick="home('anis');scrollTo(0,0);return false">Speak with Anis</a></div>
 <div><b>How to practise</b><p>Listen, repeat, then roleplay. Use Google Chrome for the microphone.</p></div>
-</div><p class="copy">© 2026 Anis Conversation Assistant</p></footer>
+</div><p class="copy">© 2026 Anis Talk</p></footer>
 
-<script src="conversation.js?v=94"></script>
+<script src="conversation.js?v=95"></script>
 <script>
 const $=s=>document.querySelector(s), app=$("#app");
 const store={get(k,d){try{return JSON.parse(localStorage[k])??d}catch{return d}},set(k,v){try{localStorage[k]=JSON.stringify(v)}catch{}}};
