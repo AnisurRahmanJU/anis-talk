@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anis Conversation Assistant</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><filter id="bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter><radialGradient id="iris" cy=".65"><stop offset="0" stop-color="#b77a45"/><stop offset="1" stop-color="#3a2012"/></radialGradient><radialGradient id="sh" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></radialGradient></svg>
+<header class="site-header"><div class="bar">
+<a class="logo" href="#" onclick="home('list');return false"><svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><rect width="48" height="48" rx="15" fill="#ff4f7b"/><path d="M9 14q0-4 4-4h22q4 0 4 4v15q0 4-4 4H22l-9 7v-7q-4 0-4-4Z" fill="#fff"/><path d="M17 27l7-12 7 12M20 23h8" fill="none" stroke="#3a1d6e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Anis</b> Conversation Assistant</span></a>
+<nav aria-label="Main"><button id="t0" onclick="home('list')">Conversations</button><button id="t1" onclick="home('anis')">Anis Assistant</button><button onclick="home('list');document.querySelector('.chips').scrollIntoView({behavior:'smooth'})">Categories</button></nav>
+</div></header>
+<main>
+<div id="app"></div>
+</main>
+<footer class="site-footer"><div class="bar">
+<div><b>Anis Conversation Assistant</b><p>প্রতিদিন একটু অনুশীলন, আত্মবিশ্বাসে ইংরেজি বলা।</p></div>
+<div><b>Learn</b><a href="#" onclick="home('list');scrollTo(0,0);return false">100 topics</a><a href="#" onclick="home('anis');scrollTo(0,0);return false">Speak with Anis</a></div>
+<div><b>How to practise</b><p>Listen, repeat, then roleplay. Use Google Chrome for the microphone.</p></div>
+</div><p class="copy">© 2026 Anis Conversation Assistant</p></footer>
+
+<script src="conversation.js"></script>
+<script>
+const $=s=>document.querySelector(s), app=$("#app");
+const store={get(k,d){try{return JSON.parse(localStorage[k])??d}catch{return d}},set(k,v){try{localStorage[k]=JSON.stringify(v)}catch{}}};
+let av=store.get("anis",{name:"Anis",skin:"#d99a75",hair:"#17100d",dress:"#243b63",long:"0",beard:"1"});
+Object.assign(av,{name:"Anis",beard:"1",long:"0",long_beard:1,tupi:1});
+let xp=store.get("xp",0), mode="list", conv, speed=1, run=0, rec, idx, me, phase, scores=[];
+
+let photo=false;
+if(typeof Image!="undefined"){const im=new Image();im.onload=()=>{photo=true;home(mode)};im.src="anis.png"}
+function person(o,x,y,id){
+ if(o===av&&photo)return `<g id="${id}" transform="translate(${x} ${y})"><image class="photo" href="anis.png" x="-90" y="-65" width="180" height="180"/></g>`;
+ const eye=c=>`<g class="eye"><path d="M${c-9} -6Q${c} -13 ${c+9} -6Q${c} 1 ${c-9} -6Z" fill="#fff"/><circle cx="${c}" cy="-6" r="4.4" fill="url(#iris)" stroke="#24120a" stroke-width=".8"/><circle cx="${c}" cy="-6" r="2" fill="#120a06"/><circle cx="${c+1.5}" cy="-7.5" r="1.1" fill="#fff"/><path d="M${c-10} -6Q${c} -15 ${c+10} -7" fill="none" stroke="#2a1710" stroke-width="1.8"/></g><path d="M${c-11} -17Q${c} -23 ${c+11} -18" fill="none" stroke="${o.hair}" stroke-width="${+o.long?2.4:5}" stroke-linecap="round"/>`;
+ const both=(d,f)=>`<path d="${d}" fill="${f}"/><path d="${d}" fill="url(#sh)"/>`;
+ return `<g id="${id}" transform="translate(${x} ${y})">
+ ${+o.long?both("M-46-10C-52-85 52-85 46-10C44 30 68 60 52 100Q30 115 20 80H-20Q-30 115-52 100C-68 60-44 30-46-10Z",o.hair):""}
+ ${both("M-12 28H12V56Q22 66 34 68H-34Q-22 66-12 56Z",o.skin)}<path d="M-12 40Q0 54 12 40V34H-12Z" fill="#0002"/>
+ ${both("M-62 190Q-60 82-34 66L-16 62L0 120L16 62L34 66Q60 82 62 190Z",o.dress)}
+ <path d="M-16 62L0 120L16 62Q0 74-16 62Z" fill="#f7f5f2"/><path d="M-17 62L-30 92L0 124L30 92L17 62L0 120Z" fill="#0003"/>
+ ${+o.long?`<path d="M-12 66Q0 92 12 66" fill="none" stroke="#d6ab45" stroke-width="1.2"/>`:""}
+ ${[-35,35].map(c=>`<ellipse cx="${c}" cy="-1" rx="7" ry="11" fill="${o.skin}" stroke="#0003"/><path d="M${c-2}-7Q${c+4} 0 ${c-1} 6" fill="none" stroke="#0004"/>`).join("")}
+ ${both("M-34-12C-36-62 36-62 34-12C34 18 18 42 0 43C-18 42-34 18-34-12Z",o.skin)}
+ <g filter="url(#bl)"><path d="M-32-14Q-34 20-8 40Q-24 14-22-14Z" fill="#6b2a18" opacity=".22"/><path d="M32-14Q34 20 8 40Q24 14 22-14Z" fill="#6b2a18" opacity=".22"/><ellipse cy="-27" rx="17" ry="7" fill="#fff" opacity=".28"/><path d="M0-8V9" stroke="#fff" stroke-width="4" opacity=".35"/><ellipse cx="-14" cy="-7" rx="12" ry="8" fill="#7a3522" opacity=".16"/><ellipse cx="14" cy="-7" rx="12" ry="8" fill="#7a3522" opacity=".16"/></g>
+ <g fill="#e0605a" opacity=".18"><ellipse cx="-20" cy="10" rx="9" ry="6"/><ellipse cx="20" cy="10" rx="9" ry="6"/></g>
+ ${eye(-14)}${eye(14)}
+ <path d="M-2-4Q-3 8-6 12Q0 16 6 12" fill="none" stroke="#0004" stroke-width="1.4" stroke-linecap="round"/>
+ ${+o.beard?both("M-35-6C-35 30-20 50 0 51C20 50 35 30 35-6Q29 18 15 19Q0 13-15 19Q-29 18-35-6Z",o.hair)+`<path d="M-16 23Q-7 14 0 18Q7 14 16 23Q7 20 0 21Q-7 20-16 23Z" fill="${o.hair}"/><path d="M-27 22l2 6M-20 32l2 7M-9 39v7M9 39v7M20 32l-2 7M27 22l-2 6" stroke="#fff3" stroke-linecap="round"/>`:""}
+ <path d="M-12 25Q-5 20 0 23Q5 20 12 25Q0 29-12 25Z" fill="#a84650"/><ellipse class="mouth" cy="25.5" rx="7" ry="1.3" fill="#4a1218"/><path d="M-11 26Q0 36 11 26Q0 30-11 26Z" fill="#c4616a"/>
+ ${both("M-35-4C-44-66 30-72 37-30Q40-16 35-2Q30-32 12-40Q-4-22-30-18Q-34-12-35-4Z",o.hair)}
+ <path d="M-28-36Q-8-58 22-46M-30-28Q-6-34 8-46" fill="none" stroke="#fff3" stroke-width="1.5"/>
+ ${+o.long&&o.gear=="tie"?"":GEAR[o.gear]||""}
+ ${o.tupi?both("M-37-30C-38-80 38-80 37-30Q0-45-37-30Z","#f8f6ef")+`<path d="M-35-37Q0-52 35-37M-31-49Q0-63 31-49" fill="none" stroke="#b9b29c" stroke-width="1.5" stroke-dasharray="3 3"/>`:""}
+ ${[-1,1].map(k=>`<g transform="scale(${k} 1)"><g class="arm"><path d="M46 90Q68 122 66 140Q46 152 24 146" fill="none" stroke="${o.dress}" stroke-width="18" stroke-linecap="round"/><path d="M24 141Q14 136 3 142M24 146L2 148M23 151L5 155" stroke="${o.skin}" stroke-width="5" stroke-linecap="round"/><ellipse cx="22" cy="146" rx="9" ry="8" fill="${o.skin}"/></g></g>`).join("")}
+ </g>`;
+}
+const GEAR={
+ tie:'<path d="M-6 66H6L3 76L9 112L0 124L-9 112L-3 76Z" fill="#b3202f"/>',
+ chef:'<path d="M-28-46V-68C-52-70-42-102-18-90C-12-108 12-108 18-90C42-102 52-70 28-68V-46Z" fill="#fff" stroke="#ccd"/><path d="M-26 108H26L34 190H-34Z" fill="#fff"/>',
+ cap:'<path d="M-37-34C-36-72 36-72 37-34Z" fill="#c8323c"/><path d="M-4-36H54Q48-26 0-30Z" fill="#8f1f28"/>',
+ grad:'<path d="M-52-52L0-74L52-52L0-32Z" fill="#14141c"/><path d="M36-48V-16" stroke="#ffb62e" stroke-width="4"/>',
+ doctor:'<path d="M-62 190Q-60 82-24 64L-6 118V190ZM62 190Q60 82 24 64L6 118V190Z" fill="#fff"/><path d="M-20 68Q-30 130 0 132Q30 130 20 68" fill="none" stroke="#333" stroke-width="3"/><circle cy="134" r="7" fill="#999"/>',
+ tech:'<path d="M-40-8C-52-78 52-78 40-8" fill="none" stroke="#222" stroke-width="6"/><rect x="-46" y="-16" width="12" height="28" rx="6" fill="#4f8cff"/><rect x="34" y="-16" width="12" height="28" rx="6" fill="#4f8cff"/><g fill="none" stroke="#222" stroke-width="2"><circle cx="-14" cy="-6" r="11"/><circle cx="14" cy="-6" r="11"/><path d="M-3-6H3"/></g>',
+ fest:'<path d="M-30 68Q0 110 30 68L20 190H-20Z" fill="#ffb62e" opacity=".85"/><path d="M0 92V180" stroke="#8a2466" stroke-width="3" stroke-dasharray="4 8"/>',
+ pack:'<path d="M-40 72Q-26 110-34 188M40 72Q26 110 34 188" fill="none" stroke="#2f6b4f" stroke-width="12"/>'
+};
+const EMOJI="👪 🤝 ⏰ 🌅 🍳 🧹 🏘️ 🐈 🎨 🛋️ 🥞 🍛 🍽️ 🍴 🌮 🥭 ☕ 🥗 🐟 🍮 🛍️ 👕 🏷️ 🛒 🧺 💸 📦 📱 🎁 💳 🧳 ✈️ 🚆 🚌 🛺 🏨 🗺️ 🛂 🏖️ 🏰 👔 🏢 📊 📧 🧩 📝 💰 📈 💻 🎯 🏫 🎒 🎓 ✍️ 📒 🔤 📚 🖥️ 🔬 ➗ 🩺 💊 🏋️ 😴 😮‍💨 🏥 🦷 🚰 🚶 🩹 🖱️ 🌐 💬 🤖 📹 🔑 📲 🧑‍💻 📷 🏦 🎉 🌙 🥁 💍 🎂 🎵 🎬 📖 🏏 ⚽ ⛅ 🌧️ 🌳 🏭 🚦 🌾 🏙️ 🐖 ⌛ 🌠".split(" ");
+// per group: outfit of speaker A, speaker B, dress colour, wall colour
+const ROLES=[["","","#c2577a","#ffd9b0"],["chef","","#d9622b","#ffe3a3"],["cap","","#2f8f6b","#cdeccf"],["cap","pack","#2b6ca3","#bfe3ff"],["tie","tie","#33415c","#b9d8e0"],["grad","pack","#5b4a9e","#ddd3ff"],["doctor","","#2a9d9d","#d5f3f0"],["tech","tech","#3d3d6b","#c9c4f5"],["fest","fest","#a3246b","#ffd0e2"],["pack","","#4d7c3a","#d8efc0"]];
+const SKIN=["#f0b48f","#d99a75","#c6855e","#e7a883"],HAIR=["#17100d","#3a2015","#241a2e"],SHIRT=["#3e8fd0","#8a5bb5","#c84b55","#2f8f6b","#d28a1f"];
+const gi=i=>i<0?4:Math.floor(i/10);
+function cast(i){
+ const n=i<0?40:i,r=ROLES[gi(i)],female=n%2;
+ const man={skin:SKIN[n%4],hair:HAIR[n%3],long:0,beard:n%3?0:1},woman={skin:SKIN[(n+1)%4],hair:HAIR[(n+2)%3],long:1,beard:0};
+ return [{...(female?woman:man),dress:r[2],gear:r[0]},{...(female?man:woman),dress:SHIRT[n%5],gear:r[1]}];
+}
+const baseCast=cast;
+cast=i=>{const c=baseCast(i);if(i<0){c[0]={...c[0],long:0,beard:1};c[1]={...c[1],long:1,beard:0}}return c};
+function stage(){
+ const i=conv.ti,g=gi(i),icon=EMOJI[i<0?40:i],wall=ROLES[g][3];
+ if(mode=="anis")return `<div class="stage" style="background:linear-gradient(${wall},#6b4a7d)"><svg viewBox="-90 -110 180 290"><text x="-62" y="-68" font-size="30" text-anchor="middle">${icon}</text><text x="62" y="-68" font-size="30" text-anchor="middle">${icon}</text>${person({...av,gear:ROLES[g][0]||ROLES[g][1]},0,0,"p0")}</svg></div>`;
+ const [A,B]=cast(i),kid=i==0?`<g transform="translate(200 185) scale(.55)">${person({skin:SKIN[1],hair:HAIR[0],dress:SHIRT[4],long:0},0,0,"kid")}</g>`:"";
+ return `<div class="stage" style="background:${wall}"><svg viewBox="0 0 400 300"><rect x="-600" y="230" width="1600" height="300" fill="#0002"/><rect x="145" y="12" width="110" height="90" rx="12" fill="#fff"/><text x="200" y="75" text-anchor="middle" font-size="48">${icon}</text>${person(A,90,120,"p0")}${person(B,310,120,"p1")}${kid}<rect x="20" y="262" width="360" height="14" rx="6" fill="#6b4632"/></svg></div>`;
+}
+const nextQ=()=>conv.ti>=0&&conv.j!=49&&conv.j!=59&&conv.j<69?`<div class="row"><button class="on" onclick="mode=='anis'?anis(conv.ti,conv.j+1):open_(conv.ti,conv.j+1)">Next</button></div>`:"";
+function anis(i,j){mode="anis";$("#t0").className="";$("#t1").className="on";open_(i,j);practice(1);scrollTo(0,0)}
+function pair(i,j){mode="list";$("#t0").className="on";$("#t1").className="";open_(i,j)}
+const span=j=>j<50?[0,49]:[50,69];
+function go(j){const i=conv.ti;open_(i,j);if(mode=="anis")practice(1);else watch()}
+function moves(){if(conv.ti<0)return "";const [a,b]=span(conv.j),n=conv.j;return `<div class="row"><button onclick="go(${n-1})" ${n==a?"disabled":""}>⏮ Prev</button><span>${n-a+1} / ${b-a+1}</span><button onclick="go(${n+1})" ${n==b?"disabled":""}>Next ⏭</button><button onclick="stop()">⏹ Stop</button></div>`}
+function listenAll(i){mode="list";$("#t0").className="on";$("#t1").className="";open_(i,50);watch()}
+function stop(){run++;speechSynthesis?.cancel();if(rec){rec.onend=rec.onresult=null;rec.abort();rec=null}}
+function home(m,q=""){
+ stop();mode=m;document.body.classList.remove("full");$("#t0").className=m=="list"?"on":"";$("#t1").className=m=="anis"?"on":"";
+ app.innerHTML=`<header class="hero"><div><h1>${m=="list"?"কথা বলুন আত্মবিশ্বাসে":"Practice with "+esc(av.name)}</h1><p>Listen, repeat and roleplay in English, with বাংলা meaning on every line.</p><p class="stats"><span><b>100</b> topics</span><span><b>7000</b> conversations</span><span><b>${xp}</b> XP</span></p></div><div class="arch"><svg viewBox="-80 -80 160 220">${person(av,0,0,"ph")}</svg></div></header><nav class="chips">${["All",...Object.keys(GROUPS)].map(g=>`<button onclick="pick(this)">${g}</button>`).join("")}</nav>${m=="anis"?custom():""}<input id="q" placeholder="Search / খুঁজুন" style="width:100%"><div id="ls"></div>`;
+ const draw=v=>{$("#ls").innerHTML=(m=="list"?`<button class="item" onclick="open_(-1)">⭐ ${INTERVIEW.title}<small>চাকরির ইন্টারভিউ</small></button>`:"")+TOPICS.map((t,i)=>(t.en+t.bn+t.group).toLowerCase().includes(v.toLowerCase())?`<button class="item" style="--h:${Object.keys(GROUPS).indexOf(t.group)*36}" onclick="topic(${i})">${EMOJI[i]} ${i+1}. ${t.en}<small>${t.bn} | ${t.group}</small></button>`:"").join("")};
+ $("#q").oninput=e=>draw(e.target.value);draw(q);
+}
+function pick(b){const q=$("#q");q.value=b.textContent=="All"?"":b.textContent;q.oninput({target:q});document.querySelectorAll(".chips button").forEach(x=>x.classList.toggle("on",x==b))}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+function custom(){
+ const col=(k,l)=>`<label>${l} <input type="color" value="${av[k]}" onchange="setAv('${k}',this.value)"></label>`;
+ return `<div class="card"><b>Custom avatar</b><div class="stage"><svg viewBox="-90 -80 180 260" height="180">${person(av,0,0,"pv")}</svg></div><div class="row"><input value="Anis" aria-label="Avatar name" readonly>${col("skin","Skin")}${col("hair","Hair")}${col("dress","Dress")}<select aria-label="Hair length" onchange="setAv('long',this.value)"><option value="1">Long hair</option><option value="0" ${+av.long?"":"selected"}>Short hair</option></select><select aria-label="Beard" onchange="setAv('beard',this.value)"><option value="1">Beard</option><option value="0" ${+av.beard?"":"selected"}>No beard</option></select></div></div>`;
+}
+function setAv(k,v){av[k]=v;store.set("anis",av);home("anis")}
+function topic(i){
+ const t=TOPICS[i],list=conversations(t),rows=(a,b,f)=>list.slice(a,b).map((c,k)=>`<button class="item" onclick="${f}(${i},${a+k})">${c.title}<small>${c.lines[0].bn}</small></button>`).join("");
+ document.body.classList.remove("full");app.innerHTML=`<button onclick="home(mode)">Back</button><h2>${t.en}<br><small>${t.bn}</small></h2><div class="row"><button class="on" onclick="anis(${i},0)">🎤 Practice with Anis</button></div>`+`<div class="row"><button class="on" onclick="listenAll(${i})">▶ Listen to all 20 roleplays</button></div><h3>Roleplay with Anis (10)</h3>`+rows(50,60,"anis")+`<h3>Two-person roleplay (10)</h3>`+rows(60,70,"pair")+`<h3>Questions and answers (50)</h3>`+rows(0,50,"open_");
+}
+function open_(i,j){
+ stop();conv=i<0?INTERVIEW:conversations(TOPICS[i])[j];conv.ti=i;conv.j=j;
+ document.body.classList.toggle("full",mode=="anis");app.innerHTML=`<button class="back" onclick="home(mode)">Back</button><h3>${conv.title}</h3>${stage()}<div class="panel">${moves()}
+ <div class="row">Speed ${[.5,.75,1,1.25].map(s=>`<button class="sp ${s==speed?"on":""}" onclick="speed=${s};document.querySelectorAll('.sp').forEach(b=>b.classList.toggle('on',b==this))">${s}x</button>`).join("")}</div>
+ ${mode=="list"?`<div class="row"><button class="on" onclick="watch()">▶ Watch and listen</button><button class="on" onclick="anis(conv.ti,conv.j)">🎤 Practice with Anis</button><button onclick="practice(0)">Roleplay as A</button><button onclick="practice(1)">Roleplay as B</button></div>`
+ :`<div class="row"><button onclick="warm()">1. Warm-up</button><button onclick="practice(1)">2. Live talk</button><button onclick="fixer()">3. Fixer</button></div>`}
+ <div id="box">${conv.lines.map(l=>`<div class="card"><small>${l.who?"B":"A"}</small><div class="en">${l.en}</div><small>${l.bn}</small></div>`).join("")}</div></div>`;
+ scores=[];
+}
+// browsers don't report gender, so match well-known English voice names
+const VOICES={f:/female|zira|samantha|susan|hazel|aria|jenny|sonia|libby|victoria|karen|moira|tessa|heera|neerja|google us english/i,m:/\bmale\b|david|mark\b|george|guy|ryan|christopher|eric|daniel|alex\b|fred|ravi|prabhat|rishi/i};
+window.speechSynthesis?.getVoices?.();
+function pickVoice(female){return (window.speechSynthesis?.getVoices?.()||[]).find(v=>/^en/i.test(v.lang)&&VOICES[female?"f":"m"].test(v.name))}
+function say(line,done){
+ const id=run,p=$("#p"+(mode=="anis"?0:line.who)),ws=[...document.querySelectorAll("#box .w")];
+ let k=0,ended=false;const light=n=>ws.forEach((w,i)=>w.classList.toggle("hi",i==n));
+ p?.classList.add("talk");if(mode!="anis"&&window.innerWidth<600)document.querySelector("#app .stage svg")?.setAttribute("viewBox",line.who?"200 0 200 300":"0 0 200 300");light(0);
+ const tick=setInterval(()=>light(Math.min(++k,ws.length-1)),380/speed);
+ const end=()=>{if(ended)return;ended=true;clearInterval(tick);p?.classList.remove("talk");if(id==run)done?.()};
+ if(!window.speechSynthesis)return setTimeout(end,ws.length*400/speed);
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(line.en);u.lang="en-US";u.rate=speed*.9;const female=mode!="anis"&&!!+cast(conv.ti)[line.who].long,v=pickVoice(female);
+ if(v){u.voice=v;u.lang=v.lang}u.pitch=v?1:female?1.3:.7;
+ u.onend=u.onerror=end;speechSynthesis.speak(u);
+ setTimeout(end,(ws.length*700+2500)/speed);
+}
+const card=(l,head)=>`<div class="card"><small>${head}</small><div class="en">${l.en.split(" ").map(w=>`<span class="w">${w}</span>`).join(" ")}</div><small>${l.bn}</small></div>`;
+function watch(n=0){
+ if(n==0){stop();$("#app .stage")?.scrollIntoView?.({behavior:"smooth"})}
+ const l=conv.lines[n];if(!l){if(conv.ti>=0&&conv.j>=50&&conv.j<69){const id=run;setTimeout(()=>id==run&&go(conv.j+1),1500);return}$("#box").innerHTML+=`<p class="row">শেষ। Now try roleplay.</p>`+nextQ();return}
+ $("#box").innerHTML=card(l,(l.who?"B":"A")+" speaking");
+ const id=run;say(l,()=>setTimeout(()=>id==run&&watch(n+1),800));
+}
+function warm(){stop();me=-1;phase=conv.lines.map(l=>({...l}));idx=0;turn()}
+function practice(role){stop();me=role;phase=conv.lines;idx=0;scores=[];turn()}
+function fixer(){
+ const weak=scores.filter(s=>s.p<80).map(s=>({...s.l}));
+ if(!weak.length){$("#box").innerHTML=`<p class="card">No weak lines yet. Do Live talk first.<small>আগে Live talk অনুশীলন করুন।</small></p>`;return}
+ stop();me=-1;phase=weak;idx=0;turn();
+}
+function turn(){
+ stop();const l=phase[idx];
+ if(!l){const a=scores.length?Math.round(scores.reduce((s,x)=>s+x.p,0)/scores.length):0;$("#box").innerHTML=`<div class="card"><div class="en">Finished</div>Accuracy ${a}% | ${xp} XP${nextQ()}</div>`;return}
+ const mine=me<0||l.who==me;
+ $("#box").innerHTML=card(l,`${idx+1}/${phase.length} · ${mine?"Your turn, say this sentence":"Listen"} · ${xp} XP`)+(mine?`<div id="heard" class="row">Tap the mic and speak</div><div class="row"><button onclick="say(phase[idx])">🔊 Hear line</button><button id="mic" class="mic" aria-label="Speak" onclick="listen()">🎤</button><button onclick="idx++;turn()">Next / Skip</button></div>`:"");
+ if(!mine)say(l,()=>{idx++;turn()});else if(me<0)say(l);
+}
+function listen(){
+ const R=window.SpeechRecognition||window.webkitSpeechRecognition,h=$("#heard");
+ if(!R){h.textContent="Mic check needs Google Chrome. Read aloud, then tap Next.";return}
+ stop();const id=run,l=phase[idx];rec=new R();rec.lang="en-US";
+ const clean=s=>s.toLowerCase().replace(/[^a-z0-9' ]/g,"").split(/\s+/).filter(Boolean);
+ $("#mic").classList.add("live");h.textContent="Listening…";
+ rec.onresult=e=>{
+  const text=e.results[0][0].transcript,got=clean(text),want=clean(l.en);
+  const p=Math.round(100*want.filter(w=>{const i=got.indexOf(w);if(i<0)return false;got.splice(i,1);return true}).length/want.length);
+  const old=scores.find(s=>s.l.en==l.en);old?old.p=p:scores.push({l,p});
+  if(p>=60){xp+=10;store.set("xp",xp)}
+  h.textContent=`Heard: "${text}" | ${p}% ${p>=80?"Excellent!":p>=60?"Good":"Try again"}`;
+  if(p>=60)setTimeout(()=>{if(id==run){idx++;turn()}},1800);
+ };
+ rec.onerror=e=>h.textContent="Mic error: "+e.error+". Allow the microphone and try again.";
+ rec.onend=()=>$("#mic")?.classList.remove("live");
+ rec.start();
+}
+home("list");
+</script>
+</body>
+</html>
