@@ -101,7 +101,7 @@ function pick(b){const q=$("#q");q.value=b.textContent=="All"?"":b.textContent;q
 const esc=s=>String(s).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
 function custom(){
  const col=(k,l)=>`<label>${l} <input type="color" value="${av[k]}" onchange="setAv('${k}',this.value)"></label>`;
- return `<div class="card"><b>Custom avatar</b><div class="stage"><svg viewBox="-90 -80 180 260" height="180">${person(av,0,0,"pv")}</svg></div><div class="row"><input value="Anis" aria-label="Avatar name" readonly>${col("skin","Skin")}${col("hair","Hair")}${col("dress","Dress")}<select aria-label="Hair length" onchange="setAv('long',this.value)"><option value="1">Long hair</option><option value="0" ${+av.long?"":"selected"}>Short hair</option></select><select aria-label="Beard" onchange="setAv('beard',this.value)"><option value="1">Beard</option><option value="0" ${+av.beard?"":"selected"}>No beard</option></select></div></div>`;
+ return `<div class="card"><b>Custom avatar</b><div class="stage"><svg viewBox="-90 -80 180 260" height="180">${person(av,0,0,"pv")}</svg></div><div class="row"><input value="Anis" aria-label="Avatar name" readonly>${col("skin","Skin")}${col("hair","Hair")}${col("dress","Dress")}<select aria-label="Hair length" onchange="setAv('long',this.value)"><option value="1">Long hair</option><option value="0" ${+av.long?"":"selected"}>Short hair</option></select><select aria-label="Beard" onchange="setAv('beard',this.value)"><option value="1">Beard</option><option value="0" ${+av.beard?"":"selected"}>No beard</option></select></div>${voiceBox()}</div>`;
 }
 function setAv(k,v){av[k]=v;store.set("anis",av);home("anis")}
 function topic(i){
@@ -120,7 +120,10 @@ function open_(i,j){
 // browsers don't report gender, so match well-known English voice names
 const VOICES={f:/female|zira|samantha|susan|hazel|aria|jenny|sonia|libby|victoria|karen|moira|tessa|heera|neerja|google us english/i,m:/\bmale\b|david|mark\b|george|guy|ryan|christopher|eric|daniel|alex\b|fred|ravi|prabhat|rishi/i};
 window.speechSynthesis?.getVoices?.();
-function pickVoice(female){return (window.speechSynthesis?.getVoices?.()||[]).find(v=>/^en/i.test(v.lang)&&VOICES[female?"f":"m"].test(v.name))}
+const enVoices=()=>(window.speechSynthesis?.getVoices?.()||[]).filter(v=>/^en/i.test(v.lang));
+function pickVoice(female){const all=enVoices().sort((a,b)=>!!b.localService-!!a.localService),mine=!female&&all.find(v=>v.name==store.get("voice",""));return mine||all.find(v=>VOICES[female?"f":"m"].test(v.name))}
+function voiceBox(){return `<div class="row"><label>Anis voice <select onchange="store.set('voice',this.value)"><option value="">Automatic</option>${enVoices().map(v=>`<option ${v.name==store.get("voice","")?"selected":""}>${esc(v.name)}</option>`).join("")}</select></label><button onclick="testVoice()">🔊 Test</button></div>`}
+function testVoice(){const u=new SpeechSynthesisUtterance("Assalamu alaikum, I am Anis."),v=pickVoice(false);if(v){u.voice=v;u.lang=v.lang}u.pitch=v?.6:.3;u.rate=.82;speechSynthesis.cancel();speechSynthesis.speak(u)}
 function say(line,done){
  const id=run,p=$("#p"+(mode=="anis"?0:line.who)),ws=[...document.querySelectorAll("#box .w")];
  let k=0,ended=false;const light=n=>ws.forEach((w,i)=>w.classList.toggle("hi",i==n));
@@ -130,7 +133,7 @@ function say(line,done){
  if(!window.speechSynthesis)return setTimeout(end,ws.length*400/speed);
  speechSynthesis.cancel();
  const u=new SpeechSynthesisUtterance(line.en);u.lang="en-US";u.rate=speed*.9;const female=mode!="anis"&&!!+cast(conv.ti)[line.who].long,v=pickVoice(female);
- if(v){u.voice=v;u.lang=v.lang}u.pitch=v?1:female?1.3:.7;
+ if(v){u.voice=v;u.lang=v.lang}u.pitch=female?(v?1:1.3):(v?.6:.3);if(!female)u.rate=speed*.82;
  u.onend=u.onerror=end;speechSynthesis.speak(u);
  setTimeout(end,(ws.length*700+2500)/speed);
 }
@@ -174,6 +177,7 @@ function listen(){
  rec.start();
 }
 home("list");
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{if(mode=="anis"&&document.querySelector("#q"))home("anis")};
 </script>
 </body>
 </html>
