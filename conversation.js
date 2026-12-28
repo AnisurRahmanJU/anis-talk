@@ -428,3 +428,158 @@ Then you're all set.|তাহলে সব ঠিক আছে।
 Thank you so much for your help.|সাহায্যের জন্য অনেক ধন্যবাদ।
 You're welcome. Safe journey!|স্বাগতম। সাবধানে যাবেন!
 `);
+
+// Extend to 20 lines (10 exchanges)
+const extend = (topic, ...parts) => parts.forEach((p, i) => SCENES[topic][i].push(...p.trim().split("\n")));
+extend("job interviews", `
+How old are you?|আপনার বয়স কত?
+I'm twenty-two.|আমার বাইশ।
+What did you study?|কী পড়েছেন?
+I studied commerce.|আমি বাণিজ্য পড়েছি।
+Can you speak English?|ইংরেজি বলতে পারেন?
+A little, and I'm learning.|অল্প, আর শিখছি।
+When can you start?|কবে থেকে কাজ শুরু করতে পারবেন?
+I can start next week.|আগামী সপ্তাহ থেকে।
+Do you have your CV?|সিভি এনেছেন?
+Yes, here it is.|হ্যাঁ, এই যে।
+Do you have any questions?|কোনো প্রশ্ন আছে?
+What are the office hours?|অফিস কয়টা থেকে কয়টা?
+Nine to five.|নয়টা থেকে পাঁচটা।
+Thank you, sir.|ধন্যবাদ, স্যার।
+`, `
+How did you handle angry customers?|রাগী ক্রেতা কীভাবে সামলাতেন?
+I listened first and then offered a solution.|আগে শুনতাম, তারপর সমাধান দিতাম।
+Why did you leave that job?|চাকরিটা ছাড়লেন কেন?
+There was little room to learn new things.|নতুন কিছু শেখার সুযোগ কম ছিল।
+Which software can you use?|কোন সফটওয়্যার চালাতে পারেন?
+I can use spreadsheets and email well.|স্প্রেডশিট আর ইমেইল ভালো পারি।
+Can you work in a team?|দলে কাজ করতে পারেন?
+Yes, I like sharing ideas with others.|হ্যাঁ, মত বিনিময় করতে ভালো লাগে।
+Where do you see yourself in three years?|তিন বছর পর নিজেকে কোথায় দেখেন?
+I'd like to lead a small team.|একটা ছোট দল চালাতে চাই।
+Is there anyone who can recommend you?|আপনার পক্ষে সুপারিশ করার কেউ আছেন?
+My former manager has agreed to.|আমার আগের ম্যানেজার রাজি হয়েছেন।
+Good. We'll contact you soon.|ভালো। শিগগিরই যোগাযোগ করব।
+I look forward to hearing from you.|আপনার খবরের অপেক্ষায় থাকব।
+`, `
+Tell me about a mistake you made at work.|কাজে করা একটা ভুলের কথা বলুন।
+I once sent a customer the wrong bill.|একবার এক ক্রেতাকে ভুল বিল পাঠিয়েছিলাম।
+What did you do next?|তারপর কী করলেন?
+I told my manager and apologised to the customer.|ম্যানেজারকে জানাই আর ক্রেতার কাছে ক্ষমা চাই।
+How do you stop it happening again?|আবার যেন না হয়, কী করেন?
+I check every bill twice before sending it.|পাঠানোর আগে প্রতিটি বিল দুবার দেখি।
+What if two managers gave you urgent tasks?|দুজন ম্যানেজার জরুরি কাজ দিলে?
+I'd explain the clash and ask which comes first.|সমস্যাটা জানিয়ে কোনটা আগে জিজ্ঞেস করতাম।
+Why should we choose you over others?|অন্যদের বদলে আপনাকে কেন নেব?
+I learn quickly and I finish what I start.|দ্রুত শিখি, আর শুরু করা কাজ শেষ করি।
+You have less experience than some applicants.|কিছু প্রার্থীর চেয়ে আপনার অভিজ্ঞতা কম।
+That's true, but I'm ready to work hard to close the gap.|ঠিক, তবে ঘাটতি পূরণে পরিশ্রম করতে প্রস্তুত।
+That's an honest answer. Thank you.|সৎ উত্তর। ধন্যবাদ।
+Thank you for giving me the chance to explain.|বুঝিয়ে বলার সুযোগ দেওয়ার জন্য ধন্যবাদ।
+`);
+extend("family", `
+How many people are in your family?|আপনার পরিবারে কয়জন?
+There are six of us.|আমরা ছয়জন।
+Do you all live together?|সবাই একসাথে থাকেন?
+Yes, in the same house.|হ্যাঁ, একই বাড়িতে।
+Who is this little girl?|এই ছোট মেয়েটি কে?
+She's my niece.|ও আমার ভাতিজি।
+How old is she?|ওর বয়স কত?
+She's four.|চার বছর।
+Who cooked that day?|সেদিন কে রান্না করেছিলেন?
+My mother and my aunt.|মা আর খালা।
+Was the food good?|খাবার ভালো ছিল?
+It was delicious.|দারুণ ছিল।
+Show me more photos.|আরও ছবি দেখান।
+Sure, look at this one.|অবশ্যই, এটা দেখুন।
+`, `
+How is your mother now?|আপনার মা এখন কেমন আছেন?
+She's well, but she misses me.|ভালো আছেন, তবে আমাকে মনে পড়ে।
+And your father?|আর বাবা?
+He's busy with his garden.|তিনি বাগান নিয়ে ব্যস্ত।
+Do you send money home?|বাড়িতে টাকা পাঠান?
+Yes, at the start of each month.|হ্যাঁ, প্রতি মাসের শুরুতে।
+Can your parents make video calls?|বাবা-মা ভিডিও কল করতে পারেন?
+My sister helps them.|আমার বোন সাহায্য করে।
+What will you take for them?|তাঁদের জন্য কী নেবেন?
+A shawl for Mum and a radio for Dad.|মায়ের জন্য শাল আর বাবার জন্য রেডিও।
+They'll be very happy.|তাঁরা খুব খুশি হবেন।
+I think seeing me will be enough.|আমাকে দেখলেই হয়তো যথেষ্ট।
+Then don't delay your visit.|তাহলে যেতে দেরি করবেন না।
+I'll apply for leave tomorrow.|কালই ছুটির আবেদন করব।
+`, `
+How often does your father need to see the doctor?|বাবাকে কতবার ডাক্তার দেখাতে হয়?
+Twice a month for now.|আপাতত মাসে দুবার।
+Who will manage the costs?|খরচ কে দেখবে?
+My brother and I will split them.|ভাই আর আমি ভাগ করে নেব।
+Is your mother getting any rest?|মা বিশ্রাম পাচ্ছেন?
+Very little, and she never complains.|খুব কম, আর কখনো অভিযোগ করেন না।
+Could someone help her during the day?|দিনে কেউ তাঁকে সাহায্য করতে পারেন?
+My cousin lives nearby and may come.|আমার কাজিন কাছেই থাকে, আসতে পারে।
+Have you asked your father what he wants?|বাবা কী চান, জিজ্ঞেস করেছেন?
+Not yet. We've been deciding around him.|এখনো না। তাঁকে বাদ দিয়েই ঠিক করছিলাম।
+He may feel better if he has a say.|মত দিতে পারলে তাঁর ভালো লাগতে পারে।
+You're right. It's his life we're planning.|ঠিক। পরিকল্পনাটা তো তাঁর জীবন নিয়ে।
+And take care of yourself too.|আর নিজেরও যত্ন নিন।
+I'll try. Thank you for listening.|চেষ্টা করব। শোনার জন্য ধন্যবাদ।
+`);
+extend("friends", `
+Where shall we go?|কোথায় যাব?
+The tea stall by the school.|স্কুলের পাশের চায়ের দোকানে।
+Is your job going well?|চাকরি ভালো চলছে?
+Yes, but it's busy.|হ্যাঁ, তবে ব্যস্ততা আছে।
+How is your sister?|আপনার বোন কেমন আছে?
+She's in college now.|ও এখন কলেজে পড়ে।
+Milk tea or lemon tea?|দুধ চা, না লেবু চা?
+Lemon tea, please.|লেবু চা।
+Something to eat?|কিছু খাবেন?
+Just some biscuits.|শুধু বিস্কুট।
+We should meet more often.|আমাদের আরও ঘন ঘন দেখা করা উচিত।
+I agree.|একমত।
+Call me next week.|আগামী সপ্তাহে ফোন দেবেন।
+I will. Bye!|দেব। বিদায়!
+`, `
+Who else should we invite?|আর কাকে ডাকব?
+Let's ask Karim and Mitu.|করিম আর মিতুকে বলি।
+Is Mitu back in town?|মিতু কি শহরে ফিরেছে?
+Yes, she returned last week.|হ্যাঁ, গত সপ্তাহে ফিরেছে।
+What time should we meet?|কয়টায় দেখা করব?
+Seven would suit everyone.|সাতটা হলে সবার সুবিধা।
+Should I book a table?|টেবিল বুক করব?
+Yes, it gets crowded on Fridays.|হ্যাঁ, শুক্রবারে ভিড় হয়।
+How shall we pay?|বিল কীভাবে দেব?
+Let's split it equally.|সমান ভাগে দিই।
+What if someone can't come?|কেউ আসতে না পারলে?
+We'll still go and plan another one.|তবু যাব, পরে আবার আয়োজন করব।
+I'm already looking forward to it.|আমি এখনই অপেক্ষায় আছি।
+Me too. See you on Friday.|আমিও। শুক্রবার দেখা হবে।
+`, `
+Was it the joke about my cooking?|আমার রান্না নিয়ে ঠাট্টাটা?
+No, it was the one about my accent.|না, আমার উচ্চারণ নিয়েটা।
+I thought you were laughing too.|ভেবেছিলাম আপনিও হাসছেন।
+I laughed so nobody would notice I was upset.|মন খারাপ কেউ যেন না বোঝে, তাই হেসেছিলাম।
+I should have paid more attention.|আমার আরও খেয়াল করা উচিত ছিল।
+I've been practising hard, so it stung.|অনেক অনুশীলন করছি, তাই বেশি লেগেছে।
+Your English has improved a lot, honestly.|সত্যি, আপনার ইংরেজি অনেক ভালো হয়েছে।
+That means something coming from you.|আপনার মুখে শুনে ভালো লাগল।
+Shall I say something to the others?|অন্যদের কিছু বলব?
+There's no need, but don't repeat it.|দরকার নেই, তবে আর করবেন না।
+You have my word.|কথা দিলাম।
+Then let's put it behind us.|তাহলে ব্যাপারটা ভুলে যাই।
+Can I buy you lunch to make up for it?|ক্ষতিপূরণ হিসেবে দুপুরে খাওয়াতে পারি?
+Only if you don't joke about how I order!|আমার অর্ডার দেওয়া নিয়ে ঠাট্টা না করলে!
+`);
+
+// World
+Object.assign(SCENES, {
+"the weather": [["Easy: Today's sky","How's the weather today?|আজ আবহাওয়া কেমন?","It's sunny.|রোদ উঠেছে।","Is it hot?|গরম?","Yes, very hot.|হ্যাঁ, খুব।","Take some water.|পানি নিন।","I will.|নেব।"],["Medium: Changing plans","The forecast says it may storm.|পূর্বাভাসে ঝড় হতে পারে বলছে।","Should we cancel the picnic?|পিকনিক বাতিল করব?","Let's wait until morning.|সকাল পর্যন্ত দেখি।","What if it rains?|বৃষ্টি হলে?","We can eat indoors.|ঘরে বসে খাব।","Good, I'll tell the others.|বেশ, সবাইকে জানাই।"],["Hard: A heatwave","This heat is dangerous for people working outside.|বাইরে যারা কাজ করেন, তাঁদের জন্য এই গরম বিপজ্জনক।","The man who delivers our water looked exhausted.|যিনি পানি দিতে আসেন, তাঁকে খুব ক্লান্ত দেখাল।","Could we offer him a place to rest?|তাঁকে একটু বিশ্রাম নিতে বলতে পারি?","Yes, with a cool drink.|হ্যাঁ, সাথে ঠান্ডা পানীয়।","If someone becomes confused, we should get help quickly.|কেউ অসংলগ্ন আচরণ করলে দ্রুত সাহায্য আনতে হবে।","Agreed, that can be heatstroke.|ঠিক, সেটা হিটস্ট্রোক হতে পারে।"]],
+"the rainy season": [["Easy: It's raining","It's raining again.|আবার বৃষ্টি হচ্ছে।","Do you have an umbrella?|ছাতা আছে?","No, I forgot it.|না, ভুলে গেছি।","Share mine.|আমারটায় আসুন।","Thank you.|ধন্যবাদ।","Walk carefully.|সাবধানে হাঁটুন।"],["Medium: Flooded road","The road outside is under water.|বাইরের রাস্তা পানিতে ডুবে গেছে।","Can you still get to work?|কাজে যেতে পারবেন?","Maybe by rickshaw.|হয়তো রিকশায়।","Watch out for open drains.|খোলা ড্রেন থেকে সাবধান।","I'll call the office first.|আগে অফিসে ফোন করি।","That's sensible.|সেটাই ভালো।"],["Hard: Loving and fearing rain","I adore the monsoon, especially the sound on a tin roof.|বর্ষা আমার খুব প্রিয়, বিশেষ করে টিনের চালে বৃষ্টির শব্দ।","It's harder for families whose homes flood.|যাদের ঘর ডুবে যায়, তাদের জন্য এটা কঠিন।","That's true. I hadn't thought about it enough.|ঠিক। এভাবে ভেবে দেখিনি।","Both can be true: it feeds the fields and it destroys homes.|দুটোই সত্যি: ফসল ফলায়, আবার ঘরও ভাঙে।","Is anyone collecting supplies this year?|এ বছর কেউ ত্রাণ তুলছে?","Our neighbours are, so let's join them.|প্রতিবেশীরা তুলছেন, চলুন যোগ দিই।"]],
+"the environment": [["Easy: Plant a tree","What is in your hand?|আপনার হাতে কী?","A mango plant.|আমের চারা।","Where will you plant it?|কোথায় লাগাবেন?","Near our house.|বাড়ির পাশে।","Can I help?|সাহায্য করি?","Yes, bring water.|হ্যাঁ, পানি আনুন।"],["Medium: Less plastic","We bring home too many plastic bags.|আমরা অনেক বেশি পলিথিন আনি।","Let's keep a cloth bag by the door.|দরজার পাশে কাপড়ের ব্যাগ রাখি।","I always forget it.|আমি সবসময় ভুলে যাই।","Fold one into your work bag.|কাজের ব্যাগে একটা ভাঁজ করে রাখুন।","What about water bottles?|পানির বোতল?","Refill a strong one.|মজবুত একটা বোতলে ভরে নিন।"],["Hard: Saving the pond","There's talk of filling the pond to build flats.|পুকুর ভরাট করে ফ্ল্যাট বানানোর কথা হচ্ছে।","People do need somewhere to live.|মানুষের থাকার জায়গাও তো দরকার।","True, but the pond drains rainwater from our lane.|ঠিক, তবে পুকুরটা গলির বৃষ্টির পানি টেনে নেয়।","Have the residents been consulted?|বাসিন্দাদের মতামত নেওয়া হয়েছে?","Not yet, as far as I know.|আমার জানামতে, এখনো না।","Let's gather facts and ask the local office.|তথ্য জোগাড় করে স্থানীয় অফিসে যাই।"]],
+"pollution": [["Easy: Smoke","There's a lot of smoke.|অনেক ধোঁয়া।","It's from that lorry.|ওই ট্রাক থেকে।","Cover your nose.|নাক ঢাকুন।","Do you have a mask?|মাস্ক আছে?","Yes, take one.|হ্যাঁ, একটা নিন।","Thanks.|ধন্যবাদ।"],["Medium: Noise at night","The horns kept me awake.|হর্নের শব্দে ঘুমাতে পারিনি।","Is your window facing the road?|জানালা কি রাস্তার দিকে?","Yes, right above it.|হ্যাঁ, ঠিক ওপরে।","Try moving your bed away.|বিছানা একটু সরিয়ে দেখুন।","Could we complain?|অভিযোগ করা যায়?","Ask the building committee first.|আগে ভবন কমিটিকে বলুন।"],["Hard: A dirty river","The river has turned almost black near the factories.|কারখানার কাছে নদী প্রায় কালো হয়ে গেছে।","Many people's jobs depend on those factories.|অনেকের রুজি ওই কারখানার ওপর।","So closing them isn't a simple answer.|তাই বন্ধ করে দেওয়া সহজ সমাধান নয়।","But they should treat their waste before releasing it.|তবে বর্জ্য ফেলার আগে শোধন করা উচিত।","Who checks whether they do?|করছে কি না, কে দেখে?","That's the question we should be asking.|সেই প্রশ্নটাই তোলা দরকার।"]],
+"traffic": [["Easy: Stuck","Why aren't we moving?|গাড়ি চলছে না কেন?","There's a jam.|যানজট।","How long will it take?|কতক্ষণ লাগবে?","Maybe an hour.|হয়তো এক ঘণ্টা।","Shall we walk?|হেঁটে যাব?","Yes, it's faster.|হ্যাঁ, তাড়াতাড়ি হবে।"],["Medium: Running late","I'm stuck near Farmgate.|আমি ফার্মগেটের কাছে আটকে আছি।","The meeting starts in ten minutes.|দশ মিনিট পর মিটিং।","Could you begin without me?|আমাকে ছাড়া শুরু করতে পারবেন?","Yes, send me your notes.|হ্যাঁ, আপনার নোট পাঠান।","I'm sending them now.|এখনই পাঠাচ্ছি।","Good. Join by phone if you can.|ভালো। পারলে ফোনে যোগ দিন।"],["Hard: Finding a solution","I lose nearly three hours a day on the road.|রাস্তায় দিনে প্রায় তিন ঘণ্টা নষ্ট হয়।","Have you thought about changing your hours?|অফিসের সময় বদলানোর কথা ভেবেছেন?","My manager might refuse.|ম্যানেজার হয়তো রাজি হবেন না।","Suggest a two-week trial.|দুই সপ্তাহ পরীক্ষামূলক চালানোর প্রস্তাব দিন।","If the work gets done, it's hard to object.|কাজ ঠিকমতো হলে আপত্তি করা কঠিন।","Exactly. Show him the results.|ঠিক। ফলাফল দেখাবেন।"]],
+"village life": [["Easy: Visiting","Is this your village?|এটা আপনার গ্রাম?","Yes, it is.|হ্যাঁ।","It's very green.|খুব সবুজ।","Come and see our pond.|আমাদের পুকুর দেখুন।","Are there fish?|মাছ আছে?","Lots of them.|অনেক।"],["Medium: Harvest time","Everyone seems busy today.|আজ সবাই ব্যস্ত দেখছি।","It's harvest time.|ধান কাটার সময়।","Can I help?|আমি সাহায্য করতে পারি?","Have you cut rice before?|আগে ধান কেটেছেন?","No, never.|না, কখনো না।","Then help us carry water.|তাহলে পানি আনতে সাহায্য করুন।"],["Hard: Should we move back?","I sometimes dream of leaving the city for the village.|মাঝে মাঝে শহর ছেড়ে গ্রামে যাওয়ার স্বপ্ন দেখি।","It's peaceful on holiday, but daily life can be hard.|ছুটিতে শান্ত লাগে, তবে প্রতিদিনের জীবন কঠিন হতে পারে।","You mean work and hospitals?|কাজ আর হাসপাতালের কথা বলছেন?","Yes, and schools for the children.|হ্যাঁ, আর বাচ্চাদের স্কুল।","I could spend a month there first.|আগে এক মাস থেকে দেখতে পারি।","That would show you more than any holiday.|তাতে ছুটির চেয়ে অনেক বেশি বোঝা যাবে।"]],
+"city life": [["Easy: A new arrival","Do you like the city?|শহর ভালো লাগে?","It's very busy.|খুব ব্যস্ত।","Where do you live?|কোথায় থাকেন?","In Mohammadpur.|মোহাম্মদপুরে।","Is it nice?|জায়গাটা ভালো?","The food is great.|খাবার দারুণ।"],["Medium: Renting a flat","I'm looking for a flat.|আমি একটা ফ্ল্যাট খুঁজছি।","What's your budget?|বাজেট কত?","Fifteen thousand a month.|মাসে পনেরো হাজার।","Do you need two rooms?|দুই রুম লাগবে?","Yes, and good water supply.|হ্যাঁ, আর পানির ভালো ব্যবস্থা।","Ask about the gas and service charge too.|গ্যাস আর সার্ভিস চার্জও জেনে নেবেন।"],["Hard: Feeling alone","There are people everywhere, yet I feel lonely here.|চারদিকে মানুষ, তবু এখানে একা লাগে।","That's more common than you might think.|এটা ভাবার চেয়েও অনেকের হয়।","At home, everyone knew my name.|বাড়িতে সবাই আমার নাম জানত।","Is there anything you'd enjoy doing with others?|অন্যদের সাথে করতে ভালো লাগবে এমন কিছু আছে?","I used to play badminton.|আগে ব্যাডমিন্টন খেলতাম।","People play in our lane on Fridays. Come with me.|শুক্রবারে গলিতে খেলা হয়। আমার সাথে আসুন।"]],
+"money saving": [["Easy: A money box","What is that box?|ওই বাক্সটা কী?","My money box.|আমার টাকার বাক্স।","What are you saving for?|কিসের জন্য জমাচ্ছেন?","A bicycle.|একটা সাইকেল।","How much do you have?|কত জমেছে?","Two thousand taka.|দুই হাজার টাকা।"],["Medium: Where it goes","My salary disappears by the twentieth.|বিশ তারিখেই বেতন শেষ।","Do you write down what you spend?|খরচ লিখে রাখেন?","No, never.|না, কখনো না।","Try it for one month.|এক মাস চেষ্টা করুন।","Then what?|তারপর?","Set aside savings on pay day.|বেতনের দিনই সঞ্চয়ের টাকা আলাদা করুন।"],["Hard: Saying no to a loan","A friend wants to borrow most of my savings.|এক বন্ধু আমার জমানো টাকার বেশিরভাগ ধার চায়।","Can you manage if it never comes back?|ফেরত না পেলে চলতে পারবেন?","No, that money is for emergencies.|না, ওটা বিপদের জন্য রাখা।","Then offer only what you can afford to lose.|তাহলে যতটুকু হারালে চলে, ততটুকুই দিন।","I'm worried he'll be offended.|সে মন খারাপ করবে কি না, ভয় হয়।","Be honest and kind, and suggest other help.|সৎ ও নরমভাবে বলুন, অন্য সাহায্যের কথা তুলুন।"]],
+"time management": [["Easy: What time","What time is it?|কয়টা বাজে?","It's nine.|নয়টা।","I'm late!|দেরি হয়ে গেছে!","When is your class?|ক্লাস কখন?","At nine fifteen.|সোয়া নয়টায়।","Run!|দৌড়ান!"],["Medium: Too many tasks","I have five things to finish today.|আজ পাঁচটা কাজ শেষ করতে হবে।","Which one is due first?|কোনটার সময় আগে?","The report, at noon.|রিপোর্ট, দুপুরে।","Start there and silence your phone.|ওটা দিয়ে শুরু করুন, ফোন নীরব রাখুন।","And the rest?|বাকিগুলো?","List them and do one at a time.|তালিকা করে একটা একটা করুন।"],["Hard: Protecting rest","I planned every hour, but I still failed by Tuesday.|প্রতিটা ঘণ্টা ভাগ করেছিলাম, তবু মঙ্গলবারেই ভেস্তে গেল।","Did you leave any gaps?|ফাঁকা সময় রেখেছিলেন?","None. I wanted to use every minute.|একটুও না। প্রতি মিনিট কাজে লাগাতে চেয়েছিলাম।","Then one delay would upset the whole day.|তাহলে একটা দেরিতেই পুরো দিন এলোমেলো।","So rest belongs in the plan too.|তাহলে বিশ্রামও পরিকল্পনায় থাকা উচিত।","Yes, it isn't wasted time.|হ্যাঁ, ওটা নষ্ট সময় নয়।"]],
+"dreams": [["Easy: Last night","Did you dream last night?|গতরাতে স্বপ্ন দেখেছেন?","Yes, I did.|হ্যাঁ।","What did you see?|কী দেখলেন?","I was flying.|আমি উড়ছিলাম।","Were you scared?|ভয় পেয়েছিলেন?","No, I was happy.|না, আনন্দ পেয়েছি।"],["Medium: A life dream","What is your dream?|আপনার স্বপ্ন কী?","To open a small bakery.|ছোট একটা বেকারি খোলা।","Can you bake well?|ভালো বেক করতে পারেন?","My family thinks so.|পরিবার তো তাই বলে।","Why not sell a few cakes first?|আগে কয়েকটা কেক বিক্রি করে দেখুন না?","I could start this month.|এ মাসেই শুরু করতে পারি।"],["Hard: Two different hopes","My parents want me to be a doctor, but I want to teach.|বাবা-মা চান ডাক্তার হই, আমি চাই পড়াতে।","Do they know why teaching matters to you?|পড়ানো কেন আপনার কাছে জরুরি, তাঁরা জানেন?","I've never really explained.|কখনো ঠিকমতো বলিনি।","They may be worried about your security.|তাঁরা হয়তো আপনার ভবিষ্যৎ নিয়ে চিন্তিত।","I could show them a realistic career plan.|বাস্তবসম্মত একটা পরিকল্পনা দেখাতে পারি।","That gives them something solid to consider.|তাতে ভাবার মতো পোক্ত কিছু পাবেন।"]]
+});
