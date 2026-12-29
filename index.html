@@ -125,12 +125,14 @@ body:not(.full) #app>.stage.scene{margin:8px 0 12px;border-radius:14px}
 .reader .rd-box[hidden]{display:none}
 @media(min-width:601px){.reader .rd-box{height:148px}}
 .rd-box span{padding:1px 3px;border-radius:6px}
+.rd-box span.cur{background:#efe9ff}
 .rd-box span.ok{color:#0a8a47;font-weight:600}
+.rd-box span.skip{background:#ffb62e;color:#221600}
 .rd-box span.hi{background:#ffd27a;color:#1a1030}
 .rd-row select{flex:1 1 140px;min-width:0;max-width:300px;padding:6px;border-radius:10px;border:2px solid #fff4}
 .rd-row select.on{border-color:#ffd27a;box-shadow:0 0 0 2px #ffd27a}
 .rd-row button.live{background:#e02d4b}
-#rdMsg{text-align:center;font-size:.9rem}
+#rdMsg{justify-content:center;text-align:center;margin:0}.reader>.row{justify-content:center;align-items:center;margin:0}
 .rd-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
 .rd-row button{min-width:92px;padding:6px 14px;background:#fff2;color:#fff;border:1px solid #fff4}
 .rd-row button.on{background:linear-gradient(90deg,#ff3d81,#ff8a4c)}
@@ -262,13 +264,14 @@ function reader(){
  app.innerHTML=`<section class="reader"><h3>English Reader</h3>
  <textarea id="rdIn" class="rd-box" aria-label="English paragraph" placeholder="Type or paste an English paragraph here…"></textarea>
  <div class="rd-box" id="rdOut" hidden></div>
- <div id="rdMsg" role="status">Tap ▶ to listen, or 🎤 to read it yourself</div>
+ <div id="rdMsg" class="row" role="status">Tap the mic and read aloud</div>
+ <div class="row"><button type="button" id="rdHear">🔊 Hear line</button><button type="button" id="rdMic" class="mic" aria-label="Speak">🎤</button><button type="button" id="rdSkip">Next / Skip</button></div>
  <div class="rd-row" id="rdVoices">${rdMenus()}</div>
  <div class="rd-row">Speed ${[.5,.75,1,1.25].map(v=>`<button type="button" class="${v===rdRate?"on":""}" data-s="${v}">${v}x</button>`).join("")}</div>
- <div class="rd-row"><button type="button" id="rdGo">▶ Start</button><button type="button" id="rdMic">🎤 Read</button><button type="button" id="rdEnd">■ Stop</button></div></section>`;
+ <div class="rd-row"><button type="button" id="rdGo">▶ Start</button><button type="button" id="rdEnd">■ Stop</button></div></section>`;
  const input=$("#rdIn"),box=$("#app .reader");input.value=rdText;
- input.oninput=()=>{rdText=input.value;rdPos=0;rdGood=new Set()};
- $("#rdGo").onclick=()=>rdPlay(0);$("#rdMic").onclick=rdListen;
+ input.oninput=()=>{rdText=input.value;rdPos=0;rdFromWord=0;rdTries=0;rdGood=new Set()};
+ $("#rdGo").onclick=()=>rdPlay(0);$("#rdMic").onclick=rdListen;$("#rdHear").onclick=rdHear;$("#rdSkip").onclick=rdSkip;
  $("#rdEnd").onclick=()=>{rdHalt();input.hidden=false;$("#rdOut").hidden=true};
  const replay=()=>{if(!$("#rdOut").hidden&&window.speechSynthesis?.speaking)rdPlay(rdFrom)}; // carry on from the current phrase
  box.addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b)return;rdRate=+b.dataset.s;
@@ -278,7 +281,7 @@ function reader(){
  box.addEventListener("change",e=>{if(choose(e))replay()});
  box.addEventListener("focusin",choose); // tapping the other menu switches to that voice
 }
-function rdHalt(){stop();const b=$("#rdMic");if(b){b.textContent="🎤 Read";b.classList.remove("live")}$("#rdOut .hi")?.classList.remove("hi")}
+function rdHalt(){stop();$("#rdMic")?.classList.remove("live");$("#rdOut .hi")?.classList.remove("hi")}
 // show the text as one span per word, keeping line breaks
 function rdShow(){
  const out=$("#rdOut");out.textContent="";const spans=[];
@@ -288,14 +291,14 @@ function rdShow(){
  $("#rdIn").hidden=true;out.hidden=false;return spans;
 }
 const rdScroll=el=>{const out=$("#rdOut");out.scrollTop=el.offsetTop-out.clientHeight/2};
-function rdPlay(from){
+function rdPlay(from,to,after){
  rdHalt();const id=run;if(!rdText.trim())return $("#rdIn").focus();
  if(!window.speechSynthesis)return alert("This browser cannot read aloud. Please use Chrome.");
  const spans=rdShow(),words=spans.map(s=>s.textContent),voice=rdPicked(),name=voice.v?.name||"device";
  $("#rdMsg").textContent="Listening to "+voice.label;
- const ends=i=>spans[i].eol||(/[.!?]["'”’)]*$/.test(words[i])&&!/^(mr|mrs|ms|dr|st|e\.g|i\.e)\.$/i.test(words[i]));
+ const ends=i=>rdEnds(spans,words,i);
  const say=a=>{if(id!==run||!$("#rdOut")?.isConnected)return;
-  if(a>=words.length){$("#rdMsg").textContent="Finished";return}
+  if(a>=(to??words.length)){if(after)after();else $("#rdMsg").textContent="Finished";return}
   rdFrom=a;
   // Voices that report each word get a whole sentence. Others get short phrases,
   // so an estimated highlight is put right again every few words.
@@ -317,56 +320,68 @@ function rdPlay(from){
   queued=[u];speechSynthesis.speak(u)};
  say(from);
 }
+const rdEnds=(spans,words,i)=>spans[i].eol||(/[.!?]["'”’)]*$/.test(words[i])&&!/^(mr|mrs|ms|dr|st|e\.g|i\.e)\.$/i.test(words[i]));
+// microphone, the same way as Anis talk: one sentence at a time, skipped words are said twice
+let rdFromWord=0,rdTries=0;
 const NUMS="zero one two three four five six seven eight nine ten eleven twelve".split(" ");
-const rdBare=w=>{const b=bare(w);return NUMS[b]&&/^\d+$/.test(b)?NUMS[b]:b};
-const rdTokens=list=>list.flatMap((w,i)=>rdBare(w)?parts(rdBare(w)).map(t=>({t,i})):[]);
-// Follow the reader through the text. Returns the words read correctly and the next position.
-function rdMatch(want,heard,pos){
- const got=rdTokens(heard),hit=new Set();
- const eq=(j,k)=>j<want.length&&k<got.length&&same(want[j].t,got[k].t);
- for(let k=0;k<got.length;k++){
-  let j=-1;
-  // a small skip is allowed for longer words; short ones like "the" must be next in line
-  for(let n=pos;n<Math.min(want.length,pos+4);n++)if(eq(n,k)&&(n==pos||got[k].t[0].length>3)){j=n;break}
-  // a bigger skip needs three words in a row to agree
-  if(j<0)for(let n=pos;n<Math.min(want.length,pos+40);n++)if(eq(n,k)&&eq(n+1,k+1)&&eq(n+2,k+2)){j=n;break}
-  // "well-known" may be heard as two words
-  if(j<0&&pos<want.length&&k+1<got.length&&same(want[pos].t,[got[k].t[0]+got[k+1].t[0]])){j=pos;k++}
-  if(j>=0){hit.add(j);pos=j+1}
- }
- return {hit,pos};
+const rdBare=w=>{const b=bare(w);return /^\d+$/.test(b)&&NUMS[b]?NUMS[b]:b};
+// the sentence holding word rdPos, shown with a soft background
+function rdLine(){
+ const spans=rdShow(),words=spans.map(s=>s.textContent);
+ if(rdPos>=words.length){rdPos=rdFromWord=rdTries=0;rdGood=new Set();spans.forEach(s=>s.className="")}
+ let a=rdPos,b=rdPos;while(a>0&&!rdEnds(spans,words,a-1))a--;while(b<words.length-1&&!rdEnds(spans,words,b))b++;
+ const list=words.slice(a,b+1);
+ spans.forEach((s,i)=>s.classList.toggle("cur",i>=a&&i<=b));rdScroll(spans[a]);
+ return {spans,words,a,b,list,en:list.map(w=>rdBare(w)||"-").join(" ")};
+}
+function rdNext(line,auto){
+ rdPos=line.b+1;rdFromWord=rdTries=0;
+ if(rdPos>=line.words.length){
+  const all=line.words.filter(w=>bare(w)).length;rdHalt();
+  $("#rdMsg").textContent=`Finished: ${rdGood.size} of ${all} words correct (${Math.round(100*rdGood.size/(all||1))}%)`;return}
+ rdLine();if(auto)rdListen();
+}
+function rdSkip(){if(!rdText.trim())return $("#rdIn").focus();rdHalt();const line=rdLine();$("#rdMsg").textContent="Skipped. Tap the mic and speak";rdNext(line,false)}
+function rdHear(){
+ if(!rdText.trim())return $("#rdIn").focus();rdHalt();const line=rdLine();
+ rdPlay(line.a,line.b+1,()=>{rdLine();$("#rdMsg").textContent="Now you say it";if(autoOn())rdListen()});
+}
+// say the skipped word twice in the chosen voice, then open the mic again
+function rdPrompt(word){
+ const id=run,v=rdPicked();$("#rdMsg").innerHTML=`Say: <b>${esc(word)}</b>`;
+ const open=()=>setTimeout(()=>{if(id===run&&$("#rdMic"))rdListen()},500);
+ if(!window.speechSynthesis)return open();
+ queued=[0,1].map(k=>{const u=new SpeechSynthesisUtterance(word);u.lang=v.v?v.v.lang:"en-US";if(v.v)u.voice=v.v;u.pitch=v.pitch;u.rate=Math.min(rdRate,.8);if(k)u.onend=u.onerror=open;return u});
+ queued.forEach(u=>speechSynthesis.speak(u));
 }
 function rdListen(){
- if($("#rdMic").classList.contains("live")){rdHalt();$("#rdMsg").textContent="Paused. Tap 🎤 to carry on";return}
- rdHalt();if(!rdText.trim())return $("#rdIn").focus();
- const R=window.SpeechRecognition||window.webkitSpeechRecognition,msg=$("#rdMsg");
- if(!R){msg.textContent="The microphone needs Google Chrome.";return}
- const id=run,spans=rdShow(),words=spans.map(s=>s.textContent),want=rdTokens(words);
- const readable=[...new Set(want.map(x=>x.i))];
- if(readable.every(i=>rdGood.has(i))||rdPos>=want.length){rdPos=0;rdGood=new Set();spans.forEach(s=>s.className="")}
- const mic=$("#rdMic");mic.textContent="⏸ Pause";mic.classList.add("live");msg.textContent="Listening… read aloud";
- const start=()=>{
-  const from=rdPos,before=new Set(rdGood),hits=new Set();let next=from;
-  rec=new R();rec.lang="en-US";rec.continuous=true;rec.interimResults=true;
-  rec.onresult=e=>{if(id!==run)return;
-   // some Android phones repeat earlier text inside each new result; keep only the longest copy
-   const said=[];for(const r of e.results){const t=r[0].transcript.trim().toLowerCase(),last=said[said.length-1];
-    if(last&&t.startsWith(last))said[said.length-1]=t;else said.push(t)}
-   const m=rdMatch(want,said.join(" ").split(/[\s-]+/).filter(Boolean),from);
-   m.hit.forEach(j=>hits.add(j));next=Math.max(next,m.pos);rdPos=next;
-   // a word turns green when every part of it was heard
-   const all=new Set(before);readable.forEach(i=>{const t=want.map((x,j)=>x.i==i?j:-1).filter(j=>j>=0);if(t.every(j=>hits.has(j)))all.add(i)});
-   rdGood=all;all.forEach(i=>spans[i].classList.add("ok"));
-   if(want[next-1])rdScroll(spans[want[next-1].i]);
-   msg.textContent=`Read ${all.size} of ${readable.length} words`;
-   if(next>=want.length){rdHalt();msg.textContent=`Finished: ${all.size} of ${readable.length} words correct (${Math.round(100*all.size/readable.length)}%)`}
-  };
-  rec.onerror=e=>{if(e.error=="no-speech")return;rdHalt();msg.textContent="Mic error: "+e.error+". Allow the microphone and try again."};
-  // the browser closes the mic after a pause, so open it again until Pause is tapped
-  rec.onend=()=>{if(id===run&&mic.isConnected&&mic.classList.contains("live"))start()};
-  rec.start();
+ const mic=$("#rdMic");
+ if(mic.classList.contains("live")){rdHalt();$("#rdMsg").textContent="Tap the mic and speak";return}
+ if(!rdText.trim())return $("#rdIn").focus();
+ rdHalt();const line=rdLine(),msg=$("#rdMsg"),R=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!R){msg.textContent="Mic check needs Google Chrome.";return}
+ const id=run,before=new Set(rdGood);rec=new R();rec.lang="en-US";rec.interimResults=true;
+ mic.classList.add("live");msg.textContent="Listening…";
+ rec.onresult=e=>{if(id!==run)return;
+  const res=[...e.results],text=res.map(r=>r[0].transcript).join(" ").trim(),got=text.split(/\s+/).map(rdBare).filter(Boolean);
+  // "well-known" may be heard as two words
+  const joined=new Set(line.list.filter(w=>w.includes("-")).map(bare));
+  for(let i=0;i<got.length-1;i++)if(joined.has(got[i]+got[i+1]))got.splice(i,2,got[i]+got[i+1]);
+  const {p,skipped,hit,miss}=check(line.en,rdFromWord,got);
+  rdGood=new Set([...before,...hit.map(i=>line.a+i)]);rdGood.forEach(i=>line.spans[i].classList.add("ok"));
+  msg.textContent=`Heard: "${text}"`;
+  if(!res[res.length-1].isFinal)return; // still speaking: only turn words green
+  rec.onresult=rec.onend=null;rec.abort();rec=null;mic.classList.remove("live");
+  msg.textContent=`Heard: "${text}" | ${p}% ${p>=80?"Excellent!":p>=60?"Good":"Keep practising"}`;
+  miss.forEach(i=>line.spans[line.a+i].classList.add("skip"));
+  rdTries=skipped===rdFromWord?rdTries+1:1;
+  const retry=skipped>=0&&rdTries<=2;
+  setTimeout(()=>{if(id!==run||!mic.isConnected)return;
+   if(retry){rdFromWord=skipped;rdPrompt(bare(line.list[skipped]))}else rdNext(line,autoOn())},retry?1500:2500);
  };
- start();
+ rec.onerror=e=>msg.textContent="Mic error: "+e.error+". Allow the microphone and try again.";
+ rec.onend=()=>mic.classList.remove("live");
+ rec.start();
 }
 function home(m,q=""){
  $("#t2")?.classList.remove("on");
