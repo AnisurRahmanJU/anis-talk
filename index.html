@@ -324,22 +324,37 @@ function watch(n=0){
 }
 function warm(){stop();me=-1;phase=conv.lines.map(l=>({...l}));idx=0;turn()}
 function practice(role){stop();me=role;phase=conv.lines.slice();idx=0;scores=[];turn()}
-const bare=w=>w.toLowerCase().replace(/[^a-z0-9']/g,"");
+const bare=w=>w.toLowerCase().replace(/[’‘`´]/g,"'").replace(/[^a-z0-9']/g,"").replace(/^'+|'+$/g,"").replace(/^oclock$/,"o'clock");
+// short and full forms count as the same words: I'll = I will, He's = He is, I've = I have
+const SHORT={"'ll":["will","shall"],"'ve":["have"],"'m":["am"],"'re":["are"],"'s":["is","has"],"'d":["would","had"]};
+const WHOLE={"can't":"can not",cannot:"can not","won't":"will not","shan't":"shall not","let's":"let us"};
+// each token is a list of the readings it can stand for
+function parts(w){
+ if(WHOLE[w])return WHOLE[w].split(" ").map(x=>[x]);
+ if(w.endsWith("n't"))return [[w.slice(0,-3)],["not"]];
+ const m=w.match(/^(.+)('ll|'ve|'m|'re|'s|'d)$/);
+ // 's can also show ownership (Anis's), so it keeps its own reading too
+ return m?[[m[1]],[m[2],...SHORT[m[2]]]]:[[w]];
+}
+const same=(a,b)=>a.some(x=>b.includes(x));
 // Compare the sentence (from word "from") with what was heard. A word counts as skipped only when
 // nothing was heard in its place; a different word there means it was just pronounced wrongly.
-function check(en,from,got){
- const want=en.split(" ").map((w,i)=>({w:bare(w),i})).filter(x=>x.w&&x.i>=from),n=want.length,m=got.length;
+function check(en,from,heard){
+ const want=en.split(" ").flatMap((w,i)=>bare(w)&&i>=from?parts(bare(w)).map(t=>({t,i})):[]),n=want.length;
+ const got=heard.flatMap((w,i)=>parts(w).map(t=>({t,i}))),m=got.length;
  const t=Array.from({length:n+1},()=>Array(m+1).fill(0));
- for(let a=n-1;a>=0;a--)for(let b=m-1;b>=0;b--)t[a][b]=want[a].w==got[b]?t[a+1][b+1]+1:Math.max(t[a+1][b],t[a][b+1]);
- let a=0,b=0,gap=null,extra=0,skipped=-1;const hit=[],ok=[],miss=[];let gaps=[];
- const close=()=>{if(gap!=null&&!extra&&skipped<0)skipped=gap;miss.push(...gaps.slice(extra));gaps=[];gap=null;extra=0};
+ for(let a=n-1;a>=0;a--)for(let b=m-1;b>=0;b--)t[a][b]=same(want[a].t,got[b].t)?t[a+1][b+1]+1:Math.max(t[a+1][b],t[a][b+1]);
+ let a=0,b=0,gap=null,extra=0,skipped=-1,gaps=[];const lost=new Set(),wrong=new Set(),miss=new Set();
+ const close=()=>{if(gap!=null&&!extra&&skipped<0)skipped=gap;gaps.slice(extra).forEach(i=>miss.add(i));gaps=[];gap=null;extra=0};
  while(a<n||b<m){
-  if(a<n&&b<m&&want[a].w==got[b]){close();hit.push(want[a].i);ok.push(b);a++;b++}
-  else if(b>=m||(a<n&&t[a+1][b]>=t[a][b+1])){if(gap==null)gap=want[a].i;gaps.push(want[a].i);a++}
-  else{extra++;b++}
+  if(a<n&&b<m&&same(want[a].t,got[b].t)){close();a++;b++}
+  else if(b>=m||(a<n&&t[a+1][b]>=t[a][b+1])){if(gap==null)gap=want[a].i;gaps.push(want[a].i);lost.add(want[a].i);a++}
+  else{extra++;wrong.add(got[b].i);b++}
  }
  close();
- return {p:n?Math.round(100*t[0][0]/n):100,skipped,hit,ok,miss};
+ // a word is right only when every part of it was matched
+ const hit=[...new Set(want.map(x=>x.i))].filter(i=>!lost.has(i)),ok=heard.map((w,i)=>i).filter(i=>!wrong.has(i));
+ return {p:n?Math.round(100*t[0][0]/n):100,skipped,hit,ok,miss:[...miss]};
 }
 // float a list of [word, colour class] one after another, left and right in turn
 const flyAll=list=>list.forEach(([w,c],k)=>setTimeout(()=>fly(w,1,c),k*450));
@@ -368,7 +383,7 @@ function listen(){
  const R=window.SpeechRecognition||window.webkitSpeechRecognition,h=$("#heard");
  if(!R){h.textContent="Mic check needs Google Chrome. Read aloud, then tap Next.";return}
  stop();const id=run,l=phase[idx];rec=new R();rec.lang="en-US";
- const clean=s=>s.toLowerCase().replace(/[^a-z0-9' ]/g,"").split(/\s+/).filter(Boolean);
+ const clean=s=>s.replace(/\bo[ -]clock\b/gi,"o'clock").split(/\s+/).map(bare).filter(Boolean);
  $("#mic").classList.add("live");h.textContent="Listening…";
  rec.onresult=e=>{
   const text=e.results[0][0].transcript,got=clean(text),{p,skipped,hit,ok,miss}=check(l.en,l.from||0,got);
