@@ -118,13 +118,25 @@ body:not(.full) #app>.stage.scene{margin:8px 0 12px;border-radius:14px}
 }
 .hello{margin-top:6px}
 .hero:has(.hello) .arch{cursor:pointer}
+.reader{box-sizing:border-box;width:100%;min-height:378px;padding:20px 28px;border-radius:28px;color:#fff;background:linear-gradient(125deg,#3a1d6e,#8a2466 60%,#d9485f);display:flex;flex-direction:column;gap:12px;margin:12px 0 16px}
+.reader h3{margin:0;text-align:center}
+.reader .rd-box{box-sizing:border-box;width:100%;height:200px;margin:0;padding:14px 18px;border:0;border-radius:18px;background:#fff;color:#22143f;font:inherit;font-size:1.15rem;line-height:1.9;overflow:auto;position:relative}
+.reader textarea.rd-box{resize:none}
+.reader .rd-box[hidden]{display:none}
+@media(min-width:601px){.reader .rd-box{height:148px}}
+.rd-box span{padding:1px 3px;border-radius:6px}
+.rd-box span.hi{background:#ffd27a;color:#1a1030}
+.rd-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.rd-row button{min-width:92px;padding:6px 14px;background:#fff2;color:#fff;border:1px solid #fff4}
+.rd-row button.on{background:linear-gradient(90deg,#ff3d81,#ff8a4c)}
+@media(max-width:600px){.reader{padding:14px 10px}.rd-row button{min-width:0;padding:4px 10px;font-size:.8rem}nav[aria-label=Main]{flex-wrap:wrap;justify-content:flex-end}nav[aria-label=Main] button{font-size:.75rem;padding:4px 8px}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><filter id="bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter><radialGradient id="iris" cy=".65"><stop offset="0" stop-color="#b77a45"/><stop offset="1" stop-color="#3a2012"/></radialGradient><radialGradient id="sh" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></radialGradient></svg>
 <header class="site-header"><div class="bar">
 <a class="logo" aria-label="Anis Talk home" href="#" onclick="home('list');return false"><svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><rect width="48" height="48" rx="15" fill="#ff4f7b"/><path d="M9 14q0-4 4-4h22q4 0 4 4v15q0 4-4 4H22l-9 7v-7q-4 0-4-4Z" fill="#fff"/><path d="M17 27l7-12 7 12M20 23h8" fill="none" stroke="#3a1d6e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Anis</b> Talk</span></a>
-<nav aria-label="Main"><button id="t0" onclick="home('list')">Conversations</button><button id="t1" onclick="home('anis')">Anis Assistant</button><button onclick="home('list');document.querySelector('.chips').scrollIntoView({behavior:'smooth'})">Categories</button></nav>
+<nav aria-label="Main"><button id="t0" onclick="home('list')">Conversations</button><button id="t1" onclick="home('anis')">Anis Assistant</button><button id="t2" onclick="reader()">Reader</button><button onclick="home('list');document.querySelector('.chips').scrollIntoView({behavior:'smooth'})">Categories</button></nav>
 </div></header>
 <main>
 <div id="app"></div>
@@ -232,7 +244,52 @@ document.addEventListener("click",e=>{
  if(e.target.closest("#app .hero .arch"))welcome();
  else if(!greeted&&!e.target.closest(".hello")&&$("#app .hello"))welcome()});
 addEventListener("load",()=>setTimeout(()=>{if(!greeted&&$("#app .hello"))welcome()},700));
+// Reader: paste an English paragraph and hear it, highlighted word by word
+let rdText="",rdVoice="male",rdRate=1,rdFrom=0;
+const RD_PITCH={male:.95,female:1.05,child:1.6};
+function reader(){
+ stop();document.body.classList.remove("full");
+ document.querySelectorAll("nav [id^=t]").forEach(b=>b.classList.toggle("on",b.id==="t2"));
+ const opt=(list,cur,attr,label)=>list.map(v=>`<button type="button" class="${v===cur?"on":""}" ${attr}="${v}">${label(v)}</button>`).join("");
+ app.innerHTML=`<section class="reader"><h3>English Reader</h3>
+ <textarea id="rdIn" class="rd-box" aria-label="English paragraph" placeholder="Type or paste an English paragraph here…"></textarea>
+ <div class="rd-box" id="rdOut" hidden></div>
+ <div class="rd-row">Voice ${opt(["male","female","child"],rdVoice,"data-v",v=>v[0].toUpperCase()+v.slice(1))}</div>
+ <div class="rd-row">Speed ${opt([.5,.75,1,1.25],rdRate,"data-s",v=>v+"x")}</div>
+ <div class="rd-row"><button type="button" id="rdGo">▶ Start</button><button type="button" id="rdEnd">■ Stop</button></div></section>`;
+ const input=$("#rdIn");input.value=rdText;input.oninput=()=>rdText=input.value;
+ $("#rdGo").onclick=()=>rdPlay(0);$("#rdEnd").onclick=()=>{stop();input.hidden=false;$("#rdOut").hidden=true};
+ $("#app .reader").addEventListener("click",e=>{const b=e.target.closest("[data-v],[data-s]");if(!b)return;
+  if(b.dataset.v)rdVoice=b.dataset.v;else rdRate=+b.dataset.s;
+  b.parentNode.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
+  if(!$("#rdOut").hidden&&speechSynthesis.speaking)rdPlay(rdFrom)}); // carry on from the current sentence
+}
+function rdPlay(from){
+ stop();const id=run,out=$("#rdOut"),input=$("#rdIn");if(!rdText.trim())return input.focus();
+ if(!window.speechSynthesis)return alert("This browser cannot read aloud. Please use Chrome.");
+ // one utterance per sentence, so long paragraphs are not cut off
+ const parts=rdText.match(/[^.!?\n]+[.!?]*["'”’)]*|[.!?]+/g).map(x=>x.trim()).filter(Boolean);
+ out.textContent="";const spans=parts.map(t=>t.split(/\s+/).map(w=>{const el=document.createElement("span");el.textContent=w;out.append(el," ");return el}));
+ input.hidden=true;out.hidden=false;
+ const female=/female|zira|samantha|aria|jenny|michelle|google us english/i,male=/\bmale|david|mark|guy|daniel|alex|george|andrew|brian/i;
+ const list=enVoices(),want=rdVoice==="male"?v=>male.test(v.name)&&!/female/i.test(v.name):v=>female.test(v.name);
+ const voice=(rdVoice==="child"&&list.find(v=>/child|\bana\b/i.test(v.name)))||list.find(want);
+ // if the device has no matching voice, pitch has to carry the difference
+ const pitch=voice?(/child|\bana\b/i.test(voice.name)?1:RD_PITCH[rdVoice]):{male:.7,female:1.3,child:1.8}[rdVoice];
+ const say=k=>{if(id!==run||!out.isConnected||k>=parts.length)return;rdFrom=k;
+  const u=new SpeechSynthesisUtterance(parts[k]);u.lang=voice?voice.lang:"en-US";if(voice)u.voice=voice;u.rate=rdRate;u.pitch=pitch;
+  const words=spans[k];let timer,bounded=false;
+  const light=n=>{out.querySelector(".hi")?.classList.remove("hi");const el=words[n];if(!el)return;el.classList.add("hi");
+   out.scrollTop=el.offsetTop-out.clientHeight/2};
+  const guess=n=>{if(bounded||id!==run||n>=words.length)return;light(n);timer=setTimeout(()=>guess(n+1),(words[n].textContent.length*65+120)/rdRate)};
+  u.onstart=()=>{light(0);timer=setTimeout(()=>{if(!bounded)guess(0)},500)}; // some phones send no word events
+  u.onboundary=e=>{if(e.name&&e.name!=="word")return;bounded=true;clearTimeout(timer);light(parts[k].slice(0,e.charIndex).split(/\s+/).filter(Boolean).length)};
+  u.onend=()=>{clearTimeout(timer);light(-1);say(k+1)};
+  speechSynthesis.speak(u)};
+ say(from);
+}
 function home(m,q=""){
+ $("#t2")?.classList.remove("on");
  stop();mode=m;document.body.classList.remove("full");$("#t0").className=m=="list"?"on":"";$("#t1").className=m=="anis"?"on":"";
  app.innerHTML=`<header class="hero"><div><h1>${m=="list"?"কথা বলুন আত্মবিশ্বাসে":"Practice with "+esc(av.name)}</h1><p>Listen, repeat and roleplay in English, with বাংলা meaning on every line.</p><p class="stats"><span><b>100</b> topics</span><span><b>${TOPICS.reduce((n,t)=>n+conversations(t).length,0)}</b> conversations</span><span><b>${TOPICS.reduce((n,t)=>n+conversations(t).reduce((m,c)=>m+c.lines.length,0),0)}</b> sentences</span><span><b>${xp}</b> XP</span></p><button class="hello" onclick="welcome()" aria-label="Play welcome">🔊</button></div><div class="arch">${face()}</div></header><nav class="chips">${Object.keys(GROUPS).map(g=>`<button class="${g==cat?"on":""}" onclick="pick(this)">${g}</button>`).join("")}</nav><input id="q" placeholder="Search / খুঁজুন" style="width:100%"><div id="ls"></div>`;
  const draw=v=>{$("#ls").innerHTML=(m=="list"&&(v||cat=="Work")?`<button class="item" onclick="open_(-1)">⭐ ${INTERVIEW.title}<small>চাকরির ইন্টারভিউ</small></button>`:"")+TOPICS.map((t,i)=>(v?(t.en+t.bn+t.group).toLowerCase().includes(v.toLowerCase()):t.group==cat)?`<button class="item" style="--h:${Object.keys(GROUPS).indexOf(t.group)*36}" onclick="topic(${i})">${EMOJI[i]} ${i+1}. ${t.en}<small>${t.bn} | ${t.group}</small></button>`:"").join("")};
