@@ -261,7 +261,7 @@ function rdMenus(){return [false,true].map(f=>{const n=f?"Female":"Male",cur=+st
 function reader(){
  stop();document.body.classList.remove("full");
  document.querySelectorAll("nav [id^=t]").forEach(b=>b.classList.toggle("on",b.id==="t2"));
- app.innerHTML=`<section class="reader"><h3>English Reader</h3>
+ app.innerHTML=`<section class="reader"><h3>Anis Reader</h3>
  <textarea id="rdIn" class="rd-box" aria-label="English paragraph" placeholder="Type or paste an English paragraph here…"></textarea>
  <div class="rd-box" id="rdOut" hidden></div>
  <div id="rdMsg" class="row" role="status">Tap the mic and read aloud</div>
