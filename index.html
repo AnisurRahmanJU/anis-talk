@@ -116,6 +116,9 @@ body:not(.full) #app>.stage.scene{margin:8px 0 12px;border-radius:14px}
 .talkhero .pic .arch{width:min(355px,72%);max-width:none}
 .talkhero .pic .side{width:max(14%,calc((100% - 355px)/2))}
 }
+.hello{margin-top:6px}
+.hello-line{min-height:1.5em;font-weight:600}
+.hero:has(.hello) .arch{cursor:pointer}
 </style>
 </head>
 <body>
@@ -211,11 +214,45 @@ const span=j=>{const s=SCENES[TOPICS[conv.ti].en];return s?[0,s.length-1]:j<50?[
 function go(j){const i=conv.ti;open_(i,j);if(mode=="anis")practice(1);else watch()}
 function moves(){if(conv.ti<0)return "";const [a,b]=span(conv.j),n=conv.j;return `<div class="row"><button onclick="go(${n-1})" ${n==a?"disabled":""}>⏮ Prev</button><span>${n-a+1} / ${b-a+1}</span><button onclick="go(${n+1})" ${n==b?"disabled":""}>Next ⏭</button><button onclick="stop()">⏹ Stop</button></div>`}
 function listenAll(i){mode="list";$("#t0").className="on";$("#t1").className="";open_(i,SCENES[TOPICS[i].en]?0:50);watch()}
-function stop(){run++;Lips.stop();speechSynthesis?.cancel();if(rec){rec.onend=rec.onresult=null;rec.abort();rec=null}}
+function stop(){run++;hush();Lips.stop();speechSynthesis?.cancel();if(rec){rec.onend=rec.onresult=null;rec.abort();rec=null}}
 let cat="Daily life";
+// Anis's spoken welcome on the home page. A recording named anis-welcome.mp3 (next to this file) is used if present.
+const WELCOME=[ // [phrase, pause after it in ms]
+ ["আনিছ টকে",150],["আপনাকে স্বাগতম।",750],["আমি মুহাম্মদ আনিছুর রহমান বলছি।",800],
+ ["এখানে আপনি আমার সাথে",180],["ইংরেজিতে কথা বলতে চাইলে",300],["কথোপকথন করতে পারবেন।",800],
+ ["এখানে আমি আপনার ভুলকৃত শব্দগুলো",250],["ধরিয়ে দিয়ে",220],["শুধরিয়ে দিব।",850],
+ ["তাই",300],["আমার সাথে কথা বলুন",280],["আত্মবিশ্বাসে।",0]];
+let helloAudio=null,helloTimer=null,greeted=false;
+function hush(){clearTimeout(helloTimer);clearInterval(helloTimer);if(helloAudio){helloAudio.pause();helloAudio=null}}
+const mouth=(t,ms)=>Lips.word(t.split(" ").map((w,i)=>["ama","obo","ela","ami"][i%4]).join(""),ms);
+function welcome(){
+ stop();const id=run,note=t=>{const e=$("#app .hello-line");if(e)e.textContent=t};
+ const a=helloAudio=new Audio("anis-welcome.mp3");let spoken=false;
+ const useVoice=()=>{if(spoken||id!==run)return;spoken=true;clearInterval(helloTimer);
+  const synth=window.speechSynthesis;if(!synth)return note(WELCOME.map(x=>x[0]).join(" "));
+  const bn=synth.getVoices().filter(v=>/^bn/i.test(v.lang));
+  const voice=bn.find(v=>/pradeep|bashkar|male/i.test(v.name)&&!/female/i.test(v.name))||bn.find(v=>/BD/i.test(v.lang))||bn[0];
+  let k=0;const next=()=>{if(id!==run)return;const [text,pause]=WELCOME[k];note(text);
+   const u=new SpeechSynthesisUtterance(text);u.lang=voice?voice.lang:"bn-BD";if(voice)u.voice=voice;
+   u.rate=.92+(k%3)*.03;u.pitch=k%2?.96:1;
+   u.onstart=()=>{greeted=true;mouth(text,text.length*85)};
+   u.onend=()=>{Lips.stop();if(++k<WELCOME.length&&id===run)helloTimer=setTimeout(next,pause);else note("")};
+   u.onerror=e=>{Lips.stop();if(id===run)note(e?.error==="not-allowed"?"শুনতে স্ক্রিনে একবার চাপ দিন।":"এই ডিভাইসে বাংলা ভয়েস পাওয়া যায়নি।")};
+   synth.speak(u)};
+  next()};
+ a.onerror=useVoice;
+ a.onplaying=()=>{spoken=greeted=true;helloTimer=setInterval(()=>mouth("আমি আপনি",500),500)};
+ a.onended=()=>{clearInterval(helloTimer);Lips.stop()};
+ a.play().catch(useVoice);
+}
+// greet once per page load; if the browser blocks sound, greet on the first tap instead
+document.addEventListener("click",e=>{
+ if(e.target.closest("#app .hero .arch"))welcome();
+ else if(!greeted&&!e.target.closest(".hello")&&$("#app .hello"))welcome()});
+addEventListener("load",()=>setTimeout(()=>{if(!greeted&&$("#app .hello"))welcome()},700));
 function home(m,q=""){
  stop();mode=m;document.body.classList.remove("full");$("#t0").className=m=="list"?"on":"";$("#t1").className=m=="anis"?"on":"";
- app.innerHTML=`<header class="hero"><div><h1>${m=="list"?"কথা বলুন আত্মবিশ্বাসে":"Practice with "+esc(av.name)}</h1><p>Listen, repeat and roleplay in English, with বাংলা meaning on every line.</p><p class="stats"><span><b>100</b> topics</span><span><b>${TOPICS.reduce((n,t)=>n+conversations(t).length,0)}</b> conversations</span><span><b>${TOPICS.reduce((n,t)=>n+conversations(t).reduce((m,c)=>m+c.lines.length,0),0)}</b> sentences</span><span><b>${xp}</b> XP</span></p></div><div class="arch">${face()}</div></header><nav class="chips">${Object.keys(GROUPS).map(g=>`<button class="${g==cat?"on":""}" onclick="pick(this)">${g}</button>`).join("")}</nav><input id="q" placeholder="Search / খুঁজুন" style="width:100%"><div id="ls"></div>`;
+ app.innerHTML=`<header class="hero"><div><h1>${m=="list"?"কথা বলুন আত্মবিশ্বাসে":"Practice with "+esc(av.name)}</h1><p>Listen, repeat and roleplay in English, with বাংলা meaning on every line.</p><p class="stats"><span><b>100</b> topics</span><span><b>${TOPICS.reduce((n,t)=>n+conversations(t).length,0)}</b> conversations</span><span><b>${TOPICS.reduce((n,t)=>n+conversations(t).reduce((m,c)=>m+c.lines.length,0),0)}</b> sentences</span><span><b>${xp}</b> XP</span></p><button class="hello" onclick="welcome()">🔊 আনিছের কথা শুনুন</button><p class="hello-line" aria-live="polite"></p></div><div class="arch">${face()}</div></header><nav class="chips">${Object.keys(GROUPS).map(g=>`<button class="${g==cat?"on":""}" onclick="pick(this)">${g}</button>`).join("")}</nav><input id="q" placeholder="Search / খুঁজুন" style="width:100%"><div id="ls"></div>`;
  const draw=v=>{$("#ls").innerHTML=(m=="list"&&(v||cat=="Work")?`<button class="item" onclick="open_(-1)">⭐ ${INTERVIEW.title}<small>চাকরির ইন্টারভিউ</small></button>`:"")+TOPICS.map((t,i)=>(v?(t.en+t.bn+t.group).toLowerCase().includes(v.toLowerCase()):t.group==cat)?`<button class="item" style="--h:${Object.keys(GROUPS).indexOf(t.group)*36}" onclick="topic(${i})">${EMOJI[i]} ${i+1}. ${t.en}<small>${t.bn} | ${t.group}</small></button>`:"").join("")};
  $("#q").oninput=e=>draw(e.target.value);draw(q);
 }
