@@ -110,6 +110,12 @@ body:not(.full) #app>.stage.scene{margin:8px 0 12px;border-radius:14px}
 .stage .side p{bottom:8px;height:26px;gap:2px}
 .stage .side i{width:3px}
 }
+/* desktop: practice card as tall as the home card, with the same size arch */
+@media(min-width:601px){
+.talkhero{grid-template-columns:minmax(0,340px) minmax(0,1fr)}
+.talkhero .pic .arch{width:min(355px,72%);max-width:none}
+.talkhero .pic .side{width:max(14%,calc((100% - 355px)/2))}
+}
 </style>
 </head>
 <body>
@@ -190,7 +196,7 @@ const side=c=>`<div class="side ${c}" aria-hidden="true"><p>${"<i></i>".repeat(7
 // float the highlighted word up beside whoever is speaking
 function fly(word,who,cls=""){const box=$("#app .side."+(who?"r":"l"));if(!box)return;
  const el=document.createElement("span");el.className=cls;el.textContent=word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}?!]+$/gu,"");if(!el.textContent)return;
- box.append(el);const all=box.querySelectorAll("span");if(all.length>5)all[0].remove();setTimeout(()=>el.remove(),4500)}
+ box.append(el);const all=box.querySelectorAll("span");if(all.length>(innerWidth<=600?3:5))all[0].remove();setTimeout(()=>el.remove(),4500)}
 function stage(){
  const i=conv.ti,g=gi(i),icon=EMOJI[i<0?40:i],wall=ROLES[g][3];
  if(mode=="anis")return `<div class="arch">${face("p0")}</div>`;
@@ -269,7 +275,7 @@ const syl=w=>/\d/.test(w)?2*w.replace(/\D/g,"").length:Math.max(1,(bare(w).repla
 function say(line,done){
  const id=run,p=$("#p"+(mode=="anis"?0:line.who)),ws=line.quiet?[]:[...document.querySelectorAll("#box .w")];
  const words=line.en.split(" "),rate=speed,ms=words.map(w=>(90+170*syl(w))/rate);
- let flown=-1,timer,ended=false,exact=false,key="",at=-1;const light=n=>{at=n;ws.forEach((w,i)=>w.classList.toggle("hi",i==n));if(n>=0&&!ended&&ws.length&&n!==flown){flown=n;fly(words[n],mode=="anis"?0:line.who);$("#app .pic, #app .stage.scene")?.classList.add("speaking")}if(n>=0&&!ended)Lips.word(words[n],ms[n]*(pace[key]||1),mode!="anis"&&line.who==1?"female":"anis")};
+ let flown=-1,timer,ended=false,exact=false,key="",at=-1;const light=n=>{at=n;ws.forEach((w,i)=>w.classList.toggle("hi",i==n));if(n>=0&&!ended&&!line.quiet&&n!==flown){flown=n;fly(words[n],mode=="anis"?0:line.who);$("#app .pic, #app .stage.scene")?.classList.add("speaking")}if(n>=0&&!ended)Lips.word(words[n],ms[n]*(pace[key]||1),mode!="anis"&&line.who==1?"female":"anis")};
  const guess=(n,last)=>{light(n);if(n<last)timer=setTimeout(()=>guess(n+1,last),ms[n]*(pace[key]||1))};
  const phrases=[[0,words.length-1]]; // the whole line in one go, so it sounds natural
  p?.classList.add("talk");if(mode!="anis"&&window.innerWidth<600)document.querySelector("#app .stage svg")?.setAttribute("viewBox",line.who?"200 0 200 300":"0 0 200 300");light(-1);
