@@ -235,7 +235,7 @@ function welcome(){
   const voice=all.filter(v=>/^bn/i.test(v.lang)).sort((x,y)=>score(y)-score(x))[0]||all.find(v=>/multilingual/i.test(v.name)&&!/female|ava|emma/i.test(v.name));
   let k=0;const next=()=>{if(id!==run)return;const text=WELCOME[k];
    const u=new SpeechSynthesisUtterance(text);u.lang="bn-BD";if(voice){u.voice=voice;u.lang=voice.lang}
-   u.rate=1;u.pitch=voice&&!male(voice)&&!nat(voice)?.85:1;
+   u.rate=.95;u.pitch=1.18; // a little thinner and unhurried
    u.onstart=()=>{greeted=true;mouth(text,text.length*75)};
    u.onend=()=>{Lips.stop();if(++k<WELCOME.length)next()};
    u.onerror=()=>Lips.stop();
