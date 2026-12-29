@@ -13,6 +13,12 @@
 .talkhero .arch{align-self:end}
 .talkhero .arch svg{max-height:380px}
 @media(max-width:600px){.talkhero{display:flex;flex-direction:column-reverse}.talkhero h3{text-align:center}.talkhero .row{justify-content:center}.talkhero>div:first-child{padding-bottom:16px}.talkhero .arch{align-self:center;margin:0 auto 14px}}
+/* realistic cartoon avatar */
+.face3d{display:block;width:100%;aspect-ratio:1;max-height:380px;object-fit:contain;margin:0 auto}
+.card .stage .face3d{height:180px}
+.stage foreignObject .face3d{height:100%;max-height:none;aspect-ratio:auto;object-fit:cover}
+.scene3d{display:block;width:100%;height:auto}
+.talkhero select{max-width:100%;min-width:0}
 /* phone: logo and menu on one line */
 @media(max-width:600px){
 .site-header .bar{flex-wrap:nowrap;gap:6px;padding:8px}
@@ -23,6 +29,26 @@
 .site-header nav button{white-space:nowrap;font-size:.7rem;padding:6px 5px}
 body:not(.full) #app>.stage{scroll-margin-top:70px}
 }
+/* conversation scene: same width and height as the practice card (928 x 378) */
+@media(min-width:601px){
+.stage.scene{width:100%;aspect-ratio:928/378;border-radius:28px;margin:12px 0 16px;background:linear-gradient(125deg,#3a1d6e,#8a2466 60%,#d9485f)}
+.stage.scene .scene3d{display:block;width:100%;height:100%;object-fit:contain}
+}
+/* animated side panels beside the scene picture */
+.side{display:none}
+@media(min-width:601px){
+.stage.scene{position:relative}
+.side{display:block;position:absolute;top:0;bottom:0;width:13.8%;z-index:1;pointer-events:none}
+.side.l{left:0}.side.r{right:0}
+.side span{position:absolute;top:55%;white-space:nowrap;font-weight:700;font-size:clamp(.75rem,1.8vw,1.25rem);padding:6px 12px;border-radius:16px 16px 16px 4px;background:#fff;color:#3a1d6e;box-shadow:0 8px 20px #0004;animation:rise 2.2s ease-out both}
+.side.l span{left:8px}.side.r span{right:8px;border-radius:16px 16px 4px 16px;background:#ffd27a}
+.side p{position:absolute;bottom:20px;left:0;right:0;height:44px;margin:0;display:flex;gap:4px;justify-content:center;align-items:flex-end}
+.side i{width:5px;height:100%;border-radius:9px;background:linear-gradient(#ffd27a,#ff4f7b);transform-origin:bottom;animation:wave .7s ease-in-out infinite alternate;animation-play-state:paused}
+.speaking .side i{animation-play-state:running}
+.side i:nth-child(2n){animation-delay:-.45s}.side i:nth-child(3n){animation-delay:-.2s}
+}
+@keyframes rise{0%{opacity:0;transform:translateY(30px) scale(.7)}15%,65%{opacity:1}100%{opacity:0;transform:translateY(-170px)}}
+@keyframes wave{from{transform:scaleY(.2)}}
 </style>
 </head>
 <body>
@@ -41,6 +67,10 @@ body:not(.full) #app>.stage{scroll-margin-top:70px}
 </div><p class="copy">© 2026 Anis Talk</p></footer>
 
 <script src="conversation.js?v=95"></script>
+<script src="anis-face.js"></script>
+<script src="lipsync.js"></script>
+<script src="scene-images.js"></script>
+<script src="scene.js"></script>
 <script>
 const $=s=>document.querySelector(s), app=$("#app");
 const store={get(k,d){try{return JSON.parse(localStorage[k])??d}catch{return d}},set(k,v){try{localStorage[k]=JSON.stringify(v)}catch{}}};
@@ -94,11 +124,18 @@ function cast(i){
 }
 const baseCast=cast;
 cast=i=>{const c=baseCast(i);c[0]={...c[0],long:0,beard:1};c[1]={...c[1],long:1,beard:0};return c};
+const face=(id,who="anis")=>`<img class="face3d" ${id?`id="${id}"`:""} data-who="${who}" src="${FACES[who]}" alt="${who=="anis"?"Anis":who=="boy"?"Child":"Partner"}">`;
+const side=c=>`<div class="side ${c}" aria-hidden="true"><p>${"<i></i>".repeat(7)}</p></div>`;
+// float the highlighted word up beside whoever is speaking
+function fly(word,who){const box=$("#app .side."+(who?"r":"l"));if(!box)return;
+ const el=document.createElement("span");el.textContent=word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}?!]+$/gu,"");if(!el.textContent)return;
+ box.append(el);setTimeout(()=>el.remove(),2200)}
 function stage(){
  const i=conv.ti,g=gi(i),icon=EMOJI[i<0?40:i],wall=ROLES[g][3];
- if(mode=="anis")return `<div class="arch"><svg viewBox="-80 -80 160 220">${person({...av,gear:ROLES[g][0]||ROLES[g][1]},0,0,"p0")}</svg></div>`;
- const [A,B]=cast(i),kid=i==0?`<g transform="translate(200 185) scale(.55)">${person({skin:SKIN[1],hair:HAIR[0],dress:SHIRT[4],long:0},0,0,"kid")}</g>`:"";
- return `<div class="stage" style="background:${wall}"><svg viewBox="0 0 400 300"><rect x="-600" y="230" width="1600" height="300" fill="#0002"/><rect x="145" y="12" width="110" height="90" rx="12" fill="#fff"/><text x="200" y="75" text-anchor="middle" font-size="48">${icon}</text>${person(A,90,120,"p0")}${person(B,310,120,"p1")}${kid}<rect x="20" y="262" width="360" height="14" rx="6" fill="#6b4632"/></svg></div>`;
+ if(mode=="anis")return `<div class="arch">${face("p0")}</div>`;
+ const [A,B]=cast(i),kid=i==0?`<foreignObject x="145" y="110" width="110" height="160">${face("kid","boy")}</foreignObject>`:"";
+ const scene=i<0?"job-interviews":TOPICS[i].en.toLowerCase().replace(/ /g,"-"); // each topic has its own picture
+ return `<div class="stage scene"><img class="scene3d" data-scene="${scene}" src="${SCENE_IMG[scene]}" alt="Anis and his partner talking">${side("l")}${side("r")}</div>`;
 }
 const nextQ=()=>conv.ti>=0&&conv.j<span(conv.j)[1]?`<div class="row"><button class="on" onclick="mode=='anis'?anis(conv.ti,conv.j+1):open_(conv.ti,conv.j+1)">Next</button></div>`:"";
 function anis(i,j){mode="anis";$("#t0").className="";$("#t1").className="on";open_(i,j);practice(1);scrollTo(0,0)}
@@ -107,11 +144,11 @@ const span=j=>{const s=SCENES[TOPICS[conv.ti].en];return s?[0,s.length-1]:j<50?[
 function go(j){const i=conv.ti;open_(i,j);if(mode=="anis")practice(1);else watch()}
 function moves(){if(conv.ti<0)return "";const [a,b]=span(conv.j),n=conv.j;return `<div class="row"><button onclick="go(${n-1})" ${n==a?"disabled":""}>⏮ Prev</button><span>${n-a+1} / ${b-a+1}</span><button onclick="go(${n+1})" ${n==b?"disabled":""}>Next ⏭</button><button onclick="stop()">⏹ Stop</button></div>`}
 function listenAll(i){mode="list";$("#t0").className="on";$("#t1").className="";open_(i,SCENES[TOPICS[i].en]?0:50);watch()}
-function stop(){run++;speechSynthesis?.cancel();if(rec){rec.onend=rec.onresult=null;rec.abort();rec=null}}
+function stop(){run++;Lips.stop();speechSynthesis?.cancel();if(rec){rec.onend=rec.onresult=null;rec.abort();rec=null}}
 let cat="Daily life";
 function home(m,q=""){
  stop();mode=m;document.body.classList.remove("full");$("#t0").className=m=="list"?"on":"";$("#t1").className=m=="anis"?"on":"";
- app.innerHTML=`<header class="hero"><div><h1>${m=="list"?"কথা বলুন আত্মবিশ্বাসে":"Practice with "+esc(av.name)}</h1><p>Listen, repeat and roleplay in English, with বাংলা meaning on every line.</p><p class="stats"><span><b>100</b> topics</span><span><b>${TOPICS.reduce((n,t)=>n+conversations(t).length,0)}</b> conversations</span><span><b>${TOPICS.reduce((n,t)=>n+conversations(t).reduce((m,c)=>m+c.lines.length,0),0)}</b> sentences</span><span><b>${xp}</b> XP</span></p></div><div class="arch"><svg viewBox="-80 -80 160 220">${person(av,0,0,"ph")}</svg></div></header>${m=="anis"?custom():""}<nav class="chips">${Object.keys(GROUPS).map(g=>`<button class="${g==cat?"on":""}" onclick="pick(this)">${g}</button>`).join("")}</nav><input id="q" placeholder="Search / খুঁজুন" style="width:100%"><div id="ls"></div>`;
+ app.innerHTML=`<header class="hero"><div><h1>${m=="list"?"কথা বলুন আত্মবিশ্বাসে":"Practice with "+esc(av.name)}</h1><p>Listen, repeat and roleplay in English, with বাংলা meaning on every line.</p><p class="stats"><span><b>100</b> topics</span><span><b>${TOPICS.reduce((n,t)=>n+conversations(t).length,0)}</b> conversations</span><span><b>${TOPICS.reduce((n,t)=>n+conversations(t).reduce((m,c)=>m+c.lines.length,0),0)}</b> sentences</span><span><b>${xp}</b> XP</span></p></div><div class="arch">${face()}</div></header><nav class="chips">${Object.keys(GROUPS).map(g=>`<button class="${g==cat?"on":""}" onclick="pick(this)">${g}</button>`).join("")}</nav><input id="q" placeholder="Search / খুঁজুন" style="width:100%"><div id="ls"></div>`;
  const draw=v=>{$("#ls").innerHTML=(m=="list"&&(v||cat=="Work")?`<button class="item" onclick="open_(-1)">⭐ ${INTERVIEW.title}<small>চাকরির ইন্টারভিউ</small></button>`:"")+TOPICS.map((t,i)=>(v?(t.en+t.bn+t.group).toLowerCase().includes(v.toLowerCase()):t.group==cat)?`<button class="item" style="--h:${Object.keys(GROUPS).indexOf(t.group)*36}" onclick="topic(${i})">${EMOJI[i]} ${i+1}. ${t.en}<small>${t.bn} | ${t.group}</small></button>`:"").join("")};
  $("#q").oninput=e=>draw(e.target.value);draw(q);
 }
@@ -119,7 +156,7 @@ function pick(b){const q=$("#q");cat=b.textContent;q.value="";q.oninput({target:
 const esc=s=>String(s).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
 function custom(){
  const col=(k,l)=>`<label>${l} <input type="color" value="${av[k]}" onchange="setAv('${k}',this.value)"></label>`;
- return `<div class="card"><b>Avatar Setting</b><div class="stage"><svg viewBox="-90 -80 180 260" height="180">${person(av,0,0,"pv")}</svg></div><div class="row"><input value="Anis" aria-label="Avatar name" readonly>${col("skin","Skin")}${col("hair","Hair")}${col("dress","Dress")}<select aria-label="Hair length" onchange="setAv('long',this.value)"><option value="1">Long hair</option><option value="0" ${+av.long?"":"selected"}>Short hair</option></select><select aria-label="Beard" onchange="setAv('beard',this.value)"><option value="1">Beard</option><option value="0" ${+av.beard?"":"selected"}>No beard</option></select></div>${voiceBox(false)}</div>`;
+ return `<div class="card"><b>Avatar Setting</b><div class="stage">${face()}</div><div class="row"><input value="Anis" aria-label="Avatar name" readonly>${col("skin","Skin")}${col("hair","Hair")}${col("dress","Dress")}<select aria-label="Hair length" onchange="setAv('long',this.value)"><option value="1">Long hair</option><option value="0" ${+av.long?"":"selected"}>Short hair</option></select><select aria-label="Beard" onchange="setAv('beard',this.value)"><option value="1">Beard</option><option value="0" ${+av.beard?"":"selected"}>No beard</option></select></div>${voiceBox(false)}</div>`;
 }
 function setAv(k,v){av[k]=v;store.set("anis",av);home("anis")}
 function topic(i){
@@ -131,7 +168,7 @@ function open_(i,j){
  document.body.classList.remove("full");app.innerHTML=`<button class="back" onclick="home(mode)">Back</button><h3>${conv.title}</h3>${stage()}<div class="panel">${moves()}
  <div class="row">Speed ${[.5,.75,1,1.25].map(s=>`<button class="sp ${s==speed?"on":""}" onclick="speed=${s};document.querySelectorAll('.sp').forEach(b=>b.classList.toggle('on',b==this))">${s}x</button>`).join("")}</div>
  ${mode=="list"?`<div class="row"><button class="on" onclick="watch()">▶ Watch and listen</button><button class="on" onclick="anis(conv.ti,conv.j)">🎤 Practice with Anis</button></div><div class="row" id="vbox">${roleMenus()}</div>`
- :`<div class="row"><button onclick="warm()">1. Warm-up</button><button onclick="practice(1)">2. Live talk</button><button id="am" onclick="toggleMic()">${micLabel()}</button></div>`}
+ :`<div class="row"><button onclick="warm()">1. Warm-up</button><button onclick="practice(1)">2. Live talk</button><button id="am" onclick="toggleMic()">${micLabel()}</button></div>${voiceBox(false)}`}
  <div id="box">${conv.lines.map(l=>`<div class="card"><small>${who(l)}</small><div class="en">${l.en}</div><small>${l.bn}</small></div>`).join("")}</div></div>`;
  if(mode=="anis")talkHero();
  scores=[];
@@ -171,13 +208,13 @@ const syl=w=>/\d/.test(w)?2*w.replace(/\D/g,"").length:Math.max(1,(bare(w).repla
 function say(line,done){
  const id=run,p=$("#p"+(mode=="anis"?0:line.who)),ws=line.quiet?[]:[...document.querySelectorAll("#box .w")];
  const words=line.en.split(" "),rate=speed,ms=words.map(w=>(90+170*syl(w))/rate);
- let timer,ended=false,exact=false,key="",at=-1;const light=n=>(at=n,ws).forEach((w,i)=>w.classList.toggle("hi",i==n));
+ let flown=-1,timer,ended=false,exact=false,key="",at=-1;const light=n=>{at=n;ws.forEach((w,i)=>w.classList.toggle("hi",i==n));if(n>=0&&!ended&&ws.length&&n!==flown){flown=n;fly(words[n],line.who);$("#app .stage.scene")?.classList.add("speaking")}if(n>=0&&!ended)Lips.word(words[n],ms[n]*(pace[key]||1),mode!="anis"&&line.who==1?"female":"anis")};
  const guess=(n,last)=>{light(n);if(n<last)timer=setTimeout(()=>guess(n+1,last),ms[n]*(pace[key]||1))};
  const phrases=[[0,words.length-1]]; // the whole line in one go, so it sounds natural
  p?.classList.add("talk");if(mode!="anis"&&window.innerWidth<600)document.querySelector("#app .stage svg")?.setAttribute("viewBox",line.who?"200 0 200 300":"0 0 200 300");light(-1);
  // move on only after the voice has stopped and every word has been highlighted
  const finish=()=>{if(id!=run)return;if(at<ws.length-1){light(at+1);setTimeout(finish,150)}else done?.()};
- const end=()=>{if(ended)return;ended=true;clearTimeout(timer);p?.classList.remove("talk");finish()};
+ const end=()=>{if(ended)return;ended=true;$("#app .stage.scene")?.classList.remove("speaking");Lips.stop();clearTimeout(timer);p?.classList.remove("talk");finish()};
  const limit=(words.length*700+phrases.length*600+2500)/speed;
  if(!window.speechSynthesis){guess(0,words.length-1);return setTimeout(end,ms.reduce((a,b)=>a+b,0))}
  speechSynthesis.cancel();
@@ -279,7 +316,7 @@ function listen(){
  rec.start();
 }
 home("list");
-if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{if(mode=="anis"&&document.querySelector("#q"))home("anis");const v=document.querySelector("#vbox");if(v)v.innerHTML=roleMenus()};
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{if(mode=="anis"&&document.querySelector("#q"))home("anis");const s=document.querySelector(".talkhero select");if(s)s.closest(".row").outerHTML=voiceBox(false);const v=document.querySelector("#vbox");if(v)v.innerHTML=roleMenus()};
 </script>
 </body>
 </html>
