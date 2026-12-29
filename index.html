@@ -252,7 +252,7 @@ document.addEventListener("click",e=>{
  else if(!greeted&&!e.target.closest(".hello")&&$("#app .hello"))welcome()});
 addEventListener("load",()=>setTimeout(()=>{if(!greeted&&$("#app .hello"))welcome()},700));
 // Reader: paste an English paragraph, hear it, or read it aloud into the mic (words you read turn green)
-let rdText="",rdFemale=false,rdRate=1,rdFrom=0,rdPos=0,rdGood=new Set();
+let rdWordMode=true,rdReading=false,rdText="",rdFemale=false,rdRate=1,rdFrom=0,rdPos=0,rdGood=new Set();
 const rdPace={},rdExact={}; // per voice: learned speed, and whether it reports each word
 const rdKey=f=>f?"rvf":"rvm";
 const rdPicked=()=>{const list=choices(rdFemale);return list[+store.get(rdKey(rdFemale),0)]||list[0]};
@@ -267,21 +267,22 @@ function reader(){
  <div id="rdMsg" class="row" role="status">Tap the mic and read aloud</div>
  <div class="row"><button type="button" id="rdHear">🔊 Hear line</button><button type="button" id="rdMic" class="mic" aria-label="Speak">🎤</button><button type="button" id="rdSkip">Next / Skip</button></div>
  <div class="rd-row" id="rdVoices">${rdMenus()}</div>
+ <div class="rd-row">Reading ${[[1,"Word by word (exact)"],[0,"Smooth"]].map(([v,t])=>`<button type="button" class="${!!v===rdWordMode?"on":""}" data-w="${v}">${t}</button>`).join("")}</div>
  <div class="rd-row">Speed ${[.5,.75,1,1.25].map(v=>`<button type="button" class="${v===rdRate?"on":""}" data-s="${v}">${v}x</button>`).join("")}</div>
  <div class="rd-row"><button type="button" id="rdGo">▶ Start</button><button type="button" id="rdEnd">■ Stop</button></div></section>`;
  const input=$("#rdIn"),box=$("#app .reader");input.value=rdText;
  input.oninput=()=>{rdText=input.value;rdPos=0;rdFromWord=0;rdTries=0;rdGood=new Set()};
  $("#rdGo").onclick=()=>rdPlay(0);$("#rdMic").onclick=rdListen;$("#rdHear").onclick=rdHear;$("#rdSkip").onclick=rdSkip;
  $("#rdEnd").onclick=()=>{rdHalt();input.hidden=false;$("#rdOut").hidden=true};
- const replay=()=>{if(!$("#rdOut").hidden&&window.speechSynthesis?.speaking)rdPlay(rdFrom)}; // carry on from the current phrase
- box.addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b)return;rdRate=+b.dataset.s;
+ const replay=()=>{if(!$("#rdOut").hidden&&rdReading)rdPlay(rdFrom)}; // carry on from the current phrase
+ box.addEventListener("click",e=>{const b=e.target.closest("[data-s],[data-w]");if(!b)return;if(b.dataset.s)rdRate=+b.dataset.s;else rdWordMode=b.dataset.w==="1";
   b.parentNode.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));replay()});
  const choose=e=>{const s=e.target.closest("select");if(!s)return false;rdFemale=s.dataset.f==="1";store.set(rdKey(rdFemale),s.value);
   box.querySelectorAll("select").forEach(x=>x.classList.toggle("on",x===s));return true};
  box.addEventListener("change",e=>{if(choose(e))replay()});
  box.addEventListener("focusin",choose); // tapping the other menu switches to that voice
 }
-function rdHalt(){stop();$("#rdMic")?.classList.remove("live");$("#rdOut .hi")?.classList.remove("hi")}
+function rdHalt(){rdReading=false;stop();$("#rdMic")?.classList.remove("live");$("#rdOut .hi")?.classList.remove("hi")}
 // show the text as one span per word, keeping line breaks
 function rdShow(){
  const out=$("#rdOut");out.textContent="";const spans=[];
@@ -294,12 +295,13 @@ const rdScroll=el=>{const out=$("#rdOut");out.scrollTop=el.offsetTop-out.clientH
 function rdPlay(from,to,after){
  rdHalt();const id=run;if(!rdText.trim())return $("#rdIn").focus();
  if(!window.speechSynthesis)return alert("This browser cannot read aloud. Please use Chrome.");
- const spans=rdShow(),words=spans.map(s=>s.textContent),voice=rdPicked(),name=voice.v?.name||"device";
+ rdReading=true;const spans=rdShow(),words=spans.map(s=>s.textContent),voice=rdPicked(),name=voice.v?.name||"device";
  $("#rdMsg").textContent="Listening to "+voice.label;
  const ends=i=>rdEnds(spans,words,i);
  const say=a=>{if(id!==run||!$("#rdOut")?.isConnected)return;
-  if(a>=(to??words.length)){if(after)after();else $("#rdMsg").textContent="Finished";return}
+  if(a>=(to??words.length)){rdReading=false;if(after)after();else $("#rdMsg").textContent="Finished";return}
   rdFrom=a;
+  if(rdWordMode)return one(a);
   // Voices that report each word get a whole sentence. Others get short phrases,
   // so an estimated highlight is put right again every few words.
   let b=a;while(b<words.length-1&&!ends(b)){const n=b-a+1;if(!rdExact[name]&&((n>=3&&/[,;:—]$/.test(words[b]))||n>=7))break;b++}
@@ -318,6 +320,23 @@ function rdPlay(from,to,after){
    $("#rdOut .hi")?.classList.remove("hi");say(b+1)};
   u.onerror=()=>{done=true;clearTimeout(timer)};
   queued=[u];speechSynthesis.speak(u)};
+ // Exact mode: each word is its own utterance and is highlighted when that utterance starts.
+ // "a", "an" and "the" go with the next word, because alone they sound like letter names or stressed words.
+ function one(a){
+  let b=a;while(b<words.length-1&&!ends(b)&&/^["'“‘(]*(a|an|the)$/i.test(words[b]))b++;
+  const text=words.slice(a,b+1).join(" "),next=()=>say(b+1);
+  if(!/[\p{L}\p{N}]/u.test(text))return next();
+  const u=new SpeechSynthesisUtterance(text);let done=false,lit=false,guard,late;
+  const light=()=>{if(done||lit||id!==run)return;lit=true;$("#rdOut").querySelectorAll(".hi").forEach(x=>x.classList.remove("hi"));
+   for(let i=a;i<=b;i++)spans[i].classList.add("hi");rdScroll(spans[a])};
+  const finish=()=>{if(done||id!==run)return;light();done=true;clearTimeout(guard);clearTimeout(late);
+   setTimeout(()=>{if(id!==run)return;$("#rdOut")?.querySelectorAll(".hi").forEach(x=>x.classList.remove("hi"));next()},ends(b)?350/rdRate:/[,;:—]$/.test(words[b])?150/rdRate:0)};
+  u.lang=voice.v?voice.v.lang:"en-US";if(voice.v)u.voice=voice.v;u.pitch=voice.pitch;u.rate=rdRate;
+  u.onstart=light;u.onend=u.onerror=finish;
+  late=setTimeout(light,1200); // in case the phone never reports the start
+  guard=setTimeout(finish,(2500+text.length*150)/rdRate); // or the end
+  queued=[u];speechSynthesis.speak(u);
+ }
  say(from);
 }
 const rdEnds=(spans,words,i)=>spans[i].eol||(/[.!?]["'”’)]*$/.test(words[i])&&!/^(mr|mrs|ms|dr|st|e\.g|i\.e)\.$/i.test(words[i]));
