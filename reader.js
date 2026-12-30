@@ -89,8 +89,6 @@ function rdPlay(from,to,after){
 const rdEnds=(spans,words,i)=>spans[i].eol||(/[.!?]["'”’)]*$/.test(words[i])&&!/^(mr|mrs|ms|dr|st|e\.g|i\.e)\.$/i.test(words[i]));
 // microphone, the same way as Anis talk: one sentence at a time, skipped words are said twice
 let rdFromWord=0,rdTries=0;
-const NUMS="zero one two three four five six seven eight nine ten eleven twelve".split(" ");
-const rdBare=w=>{const b=bare(w);return /^\d+$/.test(b)&&NUMS[b]?NUMS[b]:b};
 // the sentence holding word rdPos, shown with a soft background
 function rdLine(){
  const spans=rdShow(),words=spans.map(s=>s.textContent);
@@ -98,7 +96,7 @@ function rdLine(){
  let a=rdPos,b=rdPos;while(a>0&&!rdEnds(spans,words,a-1))a--;while(b<words.length-1&&!rdEnds(spans,words,b))b++;
  const list=words.slice(a,b+1);
  spans.forEach((s,i)=>s.classList.toggle("cur",i>=a&&i<=b));rdScroll(spans[a]);
- return {spans,words,a,b,list,en:list.map(w=>rdBare(w)||"-").join(" ")};
+ return {spans,words,a,b,list,en:list.map(w=>bare(w)||"-").join(" ")};
 }
 function rdNext(line,auto){
  rdPos=line.b+1;rdFromWord=rdTries=0;
@@ -129,7 +127,7 @@ function rdListen(){
  const id=run,before=new Set(rdGood);rec=new R();rec.lang="en-US";rec.interimResults=true;
  mic.classList.add("live");msg.textContent="Listening…";
  rec.onresult=e=>{if(id!==run)return;
-  const res=[...e.results],text=res.map(r=>r[0].transcript).join(" ").trim(),got=text.split(/\s+/).map(rdBare).filter(Boolean);
+  const res=[...e.results],text=res.map(r=>r[0].transcript).join(" ").trim(),got=clean(text,line.list.join(" "));
   // "well-known" may be heard as two words
   const joined=new Set(line.list.filter(w=>w.includes("-")).map(bare));
   for(let i=0;i<got.length-1;i++)if(joined.has(got[i]+got[i+1]))got.splice(i,2,got[i]+got[i+1]);

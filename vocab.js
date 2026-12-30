@@ -17,7 +17,7 @@ for(const [c,list] of Object.entries(VCATS)){vsets[c]=list.split(",").map(x=>x.s
  vsets[c].forEach(v=>{if(!VOCAB.some(o=>o[0]===v[0]))VOCAB.push(v)})}
 VOCAB.sort((a,b)=>a[0].localeCompare(b[0]));
 const vwords=()=>vcat==="A–Z"?VOCAB:vsets[vcat];
-const heardMatch=(said,w)=>said.split(/[\s-]+/).some(h=>{const a=parts(bare(h))[0],b=parts(w)[0];return a&&b&&same(a,b)});
+const heardMatch=(said,w)=>heardText(said,w).split(/[\s-]+/).some(h=>{const a=parts(bare(h))[0],b=parts(w)[0];return a&&b&&same(a,b)});
 const SR=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
 function sayWord(w){speechSynthesis?.cancel();const u=new SpeechSynthesisUtterance(w);u.lang="en-US";u.rate=.8;speechSynthesis?.speak(u)}
 function vocab(){

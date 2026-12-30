@@ -201,12 +201,63 @@ function watch(n=0){
 }
 function warm(){stop();me=-1;phase=conv.lines.map(l=>({...l}));idx=0;turn()}
 function practice(role){stop();me=role;phase=conv.lines.slice();idx=0;scores=[];turn()}
-const bare=w=>w.toLowerCase().replace(/[’‘`´]/g,"'").replace(/[^a-z0-9']/g,"").replace(/^'+|'+$/g,"").replace(/^oclock$/,"o'clock");
+const bare=w=>w.toLowerCase().replace(/[’‘`´]/g,"'").replace(/[$£](\d[\d,]*)/,(m,n)=>n+(m[0]=="$"?"dollars":"pounds")).replace(/(\d)%/,"$1percent").replace(/[^a-z0-9':]/g,"").replace(/(?<!\d):|:(?!\d)/g,"").replace(/^'+|'+$/g,"").replace(/^oclock$/,"o'clock");
 // short and full forms count as the same words: I'll = I will, He's = He is, I've = I have
 const SHORT={"'ll":["will","shall"],"'ve":["have"],"'m":["am"],"'re":["are"],"'s":["is","has"],"'d":["would","had"]};
 const WHOLE={"can't":"can not",cannot:"can not","won't":"will not","shan't":"shall not","let's":"let us"};
+// numbers: the mic often writes "9", "9:30", "21st" or "$5" where the sentence has words
+const ONES="zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
+const TENS=",,twenty,thirty,forty,fifty,sixty,seventy,eighty,ninety".split(",");
+const ORD={one:"first",two:"second",three:"third",five:"fifth",eight:"eighth",nine:"ninth",twelve:"twelfth"};
+// short numbers that are often heard in place of a word, and the other way round
+const ALIKE={0:["oh"],1:["won"],2:["to","too"],4:["for"],8:["ate"]};
+function spell(n){
+ if(n<20)return [ONES[n]];
+ if(n<100)return [TENS[Math.floor(n/10)],...(n%10?[ONES[n%10]]:[])];
+ for(const [v,name] of [[1e9,"billion"],[1e6,"million"],[1e3,"thousand"],[100,"hundred"]])
+  if(n>=v)return [...spell(Math.floor(n/v)),name,...(n%v?spell(n%v):[])];
+}
+const numTokens=list=>list.map(x=>[x]);
+function numberParts(w){
+ let m;
+ if(m=w.match(/^(\d{1,2}):(\d\d)$/)){const h=+m[1],min=+m[2];
+  return numTokens([...spell(h),...(min?[...(min<10?["oh"]:[]),...spell(min)]:["o'clock"])])}
+ if(!(m=w.match(/^(\d+)(st|nd|rd|th|am|pm|s|dollars|pounds|percent)?$/)))return null;
+ const d=m[1],end=m[2]||"",n=+d;
+ let list;
+ if(d.length>10||(d.length>1&&d[0]=="0"))list=[...d].map(x=>ONES[x]); // phone numbers: digit by digit
+ else if(!end&&d.length==4&&((n>=1100&&n<2000)||(n>=2010&&n<2100)))list=[...spell(Math.floor(n/100)),...(n%100<10?["oh",...(n%100?spell(n%100):[])]:spell(n%100))]; // years
+ else list=spell(n);
+ if(/^(st|nd|rd|th)$/.test(end)){const x=list.pop();list.push(ORD[x]||(x.endsWith("y")?x.slice(0,-1)+"ieth":x+"th"))}
+ else if(end=="am"||end=="pm")list.push(end);
+ else if(end=="dollars"||end=="pounds"||end=="percent")list.push(end);
+ const out=numTokens(list);
+ if(!end&&out.length==1&&ALIKE[n])out[0].push(...ALIKE[n]);
+ return out;
+}
+// Put what the mic wrote into the same shape as the sentence, for every screen:
+// "9 o clock", "9o'clock", "9.00", "9:30" for "half past nine", "150" for "one hundred and fifty"
+function heardText(said,target=""){
+ const t=target.toLowerCase().replace(/[’‘]/g,"'");
+ let s=said.replace(/[’‘`´]/g,"'")
+  .replace(/(\d)\s*'?\s*(?:o|0|a)\s*['’,.\- ]?\s*clock\b/gi,"$1 o'clock")
+  .replace(/\bo\s*[,.\- ]\s*clock\b/gi,"o'clock")
+  .replace(/(?:৳|\btk\.?)\s*([\d,]+)/gi,"$1 taka")
+  .replace(/\b(\d{1,2})\.00\b/g,"$1:00").replace(/\b(\d{1,2})\.([0-5]\d)\b/g,"$1:$2");
+ const next=h=>h%12+1;
+ if(/half past/.test(t))s=s.replace(/\b(\d{1,2}):30\b/g,"half past $1");
+ if(/quarter past/.test(t))s=s.replace(/\b(\d{1,2}):15\b/g,"quarter past $1");
+ if(/quarter to/.test(t))s=s.replace(/\b(\d{1,2}):45\b/g,(m,h)=>"quarter to "+next(+h));
+ if(/hundred and/.test(t))s=s.replace(/\b([1-9])(\d\d)\b/g,(m,h,r)=>+r?`${h} hundred and ${+r}`:m);
+ if(/\ba hundred\b/.test(t))s=s.replace(/\b100\b/g,"a hundred");
+ if(/\ba thousand\b/.test(t))s=s.replace(/\b1,?000\b/g,"a thousand");
+ return s;
+}
 // each token is a list of the readings it can stand for
 function parts(w){
+ const num=numberParts(w);if(num)return num;
+ const two=w.match(/^(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(one|two|three|four|five|six|seven|eight|nine|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth)$/);
+ if(two)return numTokens(two.slice(1));
  if(WHOLE[w])return WHOLE[w].split(" ").map(x=>[x]);
  if(w.endsWith("n't"))return [[w.slice(0,-3)],["not"]];
  const m=w.match(/^(.+)('ll|'ve|'m|'re|'s|'d)$/);
@@ -260,10 +311,10 @@ function listen(){
  const R=window.SpeechRecognition||window.webkitSpeechRecognition,h=$("#heard");
  if(!R){h.textContent="Mic check needs Google Chrome. Read aloud, then tap Next.";return}
  stop();const id=run,l=phase[idx];rec=new R();rec.lang="en-US";
- const clean=s=>s.replace(/\bo[ -]clock\b/gi,"o'clock").split(/\s+/).map(bare).filter(Boolean);
+ const clean=(s,target)=>heardText(s,target).split(/\s+/).map(bare).filter(Boolean);
  $("#mic").classList.add("live");h.textContent="Listening…";
  rec.onresult=e=>{
-  const text=e.results[0][0].transcript,got=clean(text),{p,skipped,hit,ok,miss}=check(l.en,l.from||0,got);
+  const text=e.results[0][0].transcript,got=clean(text,l.en),{p,skipped,hit,ok,miss}=check(l.en,l.from||0,got);
   const old=scores.find(s=>s.l.en==l.en);
   if(!l.say){old?old.p=p:scores.push({l,p});if(p>=60){xp+=10;store.set("xp",xp)}}
   h.textContent=`Heard: "${text}" | ${p}% ${p>=80?"Excellent!":p>=60?"Good":"Keep practising"}`;
