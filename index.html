@@ -4,6 +4,43 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Anis Talk</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css?v=1">
+<!-- Install App button -->
+<script>
+(function () {
+  var box, offer = null, closed = false;
+  var desktop = !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  var installed = window.matchMedia('(display-mode: standalone)').matches;
+  function remove() { if (box) box.remove(); box = null; }
+  function show() {
+    if (box || closed || installed || !document.body) return;
+    box = document.createElement('div');
+    box.style.cssText = 'position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147483647;display:flex;gap:4px';
+    var css = 'border:0;border-radius:24px;background:#64216b;color:#fff;font:600 15px system-ui,sans-serif;box-shadow:0 4px 14px #0006;cursor:pointer;';
+    var go = document.createElement('button'), no = document.createElement('button');
+    go.type = no.type = 'button';
+    go.textContent = '⬇ Install App';
+    no.textContent = '✕';
+    no.setAttribute('aria-label', 'Close');
+    go.style.cssText = css + 'padding:11px 18px';
+    no.style.cssText = css + 'padding:11px 14px';
+    go.onclick = function () {
+      if (offer) { offer.prompt(); offer = null; remove(); return; }
+      alert('To install on desktop:\n\nChrome: menu ⋮ > Cast, save and share > Install page as app\nEdge: menu ⋯ > Apps > Install this site as an app\n\nUse a normal window, not Incognito or InPrivate.');
+    };
+    no.onclick = function () { closed = true; remove(); };
+    box.append(go, no);
+    document.body.appendChild(box);
+  }
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    offer = e;
+    show();
+  });
+  window.addEventListener('appinstalled', function () { installed = true; remove(); });
+  function start() { if (desktop || offer) show(); }
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();
+</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><filter id="bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter><radialGradient id="iris" cy=".65"><stop offset="0" stop-color="#b77a45"/><stop offset="1" stop-color="#3a2012"/></radialGradient><radialGradient id="sh" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></radialGradient></svg>
