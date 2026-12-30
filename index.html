@@ -143,7 +143,7 @@ body:not(.full) #app>.stage.scene{margin:8px 0 12px;border-radius:14px}
 <svg width="0" height="0" style="position:absolute"><filter id="bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter><radialGradient id="iris" cy=".65"><stop offset="0" stop-color="#b77a45"/><stop offset="1" stop-color="#3a2012"/></radialGradient><radialGradient id="sh" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></radialGradient></svg>
 <header class="site-header"><div class="bar">
 <a class="logo" aria-label="Anis Talk home" href="#" onclick="home('list');return false"><svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><rect width="48" height="48" rx="15" fill="#ff4f7b"/><path d="M9 14q0-4 4-4h22q4 0 4 4v15q0 4-4 4H22l-9 7v-7q-4 0-4-4Z" fill="#fff"/><path d="M17 27l7-12 7 12M20 23h8" fill="none" stroke="#3a1d6e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Anis</b> Talk</span></a>
-<nav aria-label="Main"><button id="t0" onclick="home('list')">Conversations</button><button id="t1" onclick="home('anis')">Anis Assistant</button><button id="t2" onclick="reader()">Reader</button><button onclick="home('list');document.querySelector('.chips').scrollIntoView({behavior:'smooth'})">Categories</button></nav>
+<nav aria-label="Main"><button id="t0" onclick="home('list')">Conversations</button><button id="t1" onclick="home('anis')">Anis Assistant</button><button id="t2" onclick="reader()">Reader</button><button id="t3" onclick="vocab()">Vocab</button><button onclick="home('list');document.querySelector('.chips').scrollIntoView({behavior:'smooth'})">Categories</button></nav>
 </div></header>
 <main>
 <div id="app"></div>
@@ -594,6 +594,56 @@ function listen(){
 }
 home("list");
 if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{if(mode=="anis"&&document.querySelector("#q"))home("anis");const s=document.querySelector(".talkhero select");if(s)s.closest(".row").outerHTML=voiceBox(false);const r=document.querySelector("#rdVoices");if(r)r.innerHTML=rdMenus();const v=document.querySelector("#vbox");if(v)v.innerHTML=roleMenus()};
+</script>
+<style>
+.vbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.vrow{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid #fff2}.vrow span{flex:1}
+#sky{position:relative;height:60vh;overflow:hidden;border-radius:20px;background:#ffffff14}
+#sky button{position:absolute;bottom:-60px;font-size:1.1rem;animation:up 11s linear forwards;white-space:nowrap}
+#sky button.got{animation-play-state:paused;background:#0a8a47;color:#fff}
+@keyframes up{to{transform:translateY(calc(-60vh - 70px))}}
+</style>
+<script>
+const VOCAB=`able:সক্ষম,accept:গ্রহণ করা,account:হিসাব,achieve:অর্জন করা,across:ওপারে,action:কাজ,active:সক্রিয়,actually:আসলে,add:যোগ করা,address:ঠিকানা,admire:প্রশংসা করা,admit:স্বীকার করা,advice:উপদেশ,afraid:ভীত,afternoon:বিকেল,again:আবার,age:বয়স,agree:একমত হওয়া,air:বাতাস,allow:অনুমতি দেওয়া,almost:প্রায়,alone:একা,already:ইতিমধ্যে,always:সবসময়,amount:পরিমাণ,angry:রাগান্বিত,animal:প্রাণী,answer:উত্তর,appear:উপস্থিত হওয়া,apple:আপেল,area:এলাকা,arrive:পৌঁছানো,art:শিল্প,ask:জিজ্ঞাসা করা,attention:মনোযোগ,avoid:এড়ানো,baby:শিশু,back:পিছনে,bad:খারাপ,bag:ব্যাগ,balance:ভারসাম্য,bank:ব্যাংক,beautiful:সুন্দর,because:কারণ,become:হওয়া,before:আগে,begin:শুরু করা,behind:পেছনে,believe:বিশ্বাস করা,benefit:উপকার,better:আরও ভালো,between:মাঝে,big:বড়,bird:পাখি,birth:জন্ম,black:কালো,blood:রক্ত,blue:নীল,boat:নৌকা,body:শরীর,book:বই,borrow:ধার নেওয়া,bottle:বোতল,bottom:তলা,box:বাক্স,boy:ছেলে,brain:মস্তিষ্ক,brave:সাহসী,bread:রুটি,break:ভাঙা,breakfast:সকালের নাস্তা,bridge:সেতু,bright:উজ্জ্বল,bring:আনা,brother:ভাই,brown:বাদামি,build:নির্মাণ করা,busy:ব্যস্ত,buy:কেনা,call:ডাকা,calm:শান্ত,camera:ক্যামেরা,careful:সতর্ক,carry:বহন করা,catch:ধরা,cause:কারণ হওয়া,celebrate:উদযাপন করা,center:কেন্দ্র,certain:নিশ্চিত,chair:চেয়ার,challenge:চ্যালেঞ্জ,chance:সুযোগ,change:পরিবর্তন,cheap:সস্তা,check:যাচাই করা,child:শিশু,choose:বেছে নেওয়া,city:শহর,class:শ্রেণি,clean:পরিষ্কার,clear:স্পষ্ট,clever:চালাক,climb:আরোহণ করা,clock:ঘড়ি,close:বন্ধ করা,cloth:কাপড়,cloud:মেঘ,coffee:কফি,cold:ঠান্ডা,collect:সংগ্রহ করা,color:রং,come:আসা,comfort:আরাম,common:সাধারণ,compare:তুলনা করা,complete:সম্পূর্ণ,confidence:আত্মবিশ্বাস,continue:চালিয়ে যাওয়া,control:নিয়ন্ত্রণ,cook:রান্না করা,cool:শীতল,copy:নকল,corner:কোণ,correct:সঠিক,cost:খরচ,count:গণনা করা,country:দেশ,courage:সাহস,cover:ঢাকা,create:তৈরি করা,cross:পার হওয়া,crowd:ভিড়,cry:কান্না করা,culture:সংস্কৃতি,cup:কাপ,curious:কৌতূহলী,custom:প্রথা,cut:কাটা,damage:ক্ষতি,dance:নাচ,danger:বিপদ,dark:অন্ধকার,daughter:কন্যা,day:দিন,dead:মৃত,dear:প্রিয়,decide:সিদ্ধান্ত নেওয়া,deep:গভীর,degree:ডিগ্রি,delay:দেরি,deliver:পৌঁছে দেওয়া,demand:দাবি,describe:বর্ণনা করা,desire:ইচ্ছা,develop:উন্নয়ন করা,different:ভিন্ন,difficult:কঠিন,dinner:রাতের খাবার,direct:সরাসরি,dirty:নোংরা,discover:আবিষ্কার করা,discuss:আলোচনা করা,disease:রোগ,distance:দূরত্ব,doctor:ডাক্তার,dog:কুকুর,door:দরজা,doubt:সন্দেহ,draw:আঁকা,dream:স্বপ্ন,dress:পোশাক,drink:পান করা,drive:চালানো,dry:শুকনো,during:সময়ে,duty:দায়িত্ব,early:তাড়াতাড়ি,earn:উপার্জন করা,earth:পৃথিবী,easy:সহজ,eat:খাওয়া,education:শিক্ষা,effect:প্রভাব,effort:প্রচেষ্টা,egg:ডিম,empty:খালি,enemy:শত্রু,energy:শক্তি,enjoy:উপভোগ করা,enough:যথেষ্ট,enter:প্রবেশ করা,equal:সমান,error:ভুল,escape:পালানো,evening:সন্ধ্যা,event:ঘটনা,every:প্রতিটি,example:উদাহরণ,excellent:চমৎকার,expect:আশা করা,expensive:দামি,experience:অভিজ্ঞতা,explain:ব্যাখ্যা করা,eye:চোখ,face:মুখ,fact:সত্য ঘটনা,fail:ব্যর্থ হওয়া,fair:ন্যায্য,faith:বিশ্বাস,fall:পড়ে যাওয়া,false:মিথ্যা,family:পরিবার,famous:বিখ্যাত,farmer:কৃষক,fast:দ্রুত,father:বাবা,fear:ভয়,feel:অনুভব করা,few:অল্প,field:মাঠ,fight:লড়াই,fill:পূরণ করা,find:খুঁজে পাওয়া,fine:ভালো,finger:আঙুল,finish:শেষ করা,fire:আগুন,first:প্রথম,fish:মাছ,flower:ফুল,fly:ওড়া,follow:অনুসরণ করা,food:খাবার,foot:পা,forest:বন,forget:ভুলে যাওয়া,forgive:ক্ষমা করা,freedom:স্বাধীনতা,fresh:তাজা,friend:বন্ধু,fruit:ফল,full:পূর্ণ,future:ভবিষ্যৎ,garden:বাগান,gift:উপহার,girl:মেয়ে,give:দেওয়া,glad:আনন্দিত,gold:সোনা,good:ভালো,government:সরকার,great:মহান,green:সবুজ,ground:মাটি,grow:বেড়ে ওঠা,guess:অনুমান করা,guest:অতিথি,habit:অভ্যাস,hair:চুল,half:অর্ধেক,hand:হাত,happen:ঘটা,happy:সুখী,hard:শক্ত,hate:ঘৃণা করা,head:মাথা,health:স্বাস্থ্য,hear:শোনা,heart:হৃদয়,heavy:ভারী,help:সাহায্য,high:উঁচু,history:ইতিহাস,hold:ধরে রাখা,holiday:ছুটি,home:বাড়ি,honest:সৎ,hope:আশা,horse:ঘোড়া,hospital:হাসপাতাল,hot:গরম,house:ঘর,human:মানুষ,hungry:ক্ষুধার্ত,hurry:তাড়াহুড়া,husband:স্বামী`.split(",").map(x=>x.split(":"));
+const heardMatch=(said,w)=>said.split(/[\s-]+/).some(h=>{const a=parts(bare(h))[0],b=parts(w)[0];return a&&b&&same(a,b)});
+const SR=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
+function sayWord(w){speechSynthesis?.cancel();const u=new SpeechSynthesisUtterance(w);u.lang="en-US";u.rate=.8;speechSynthesis?.speak(u)}
+function vocab(){
+ stop();document.body.classList.remove("full");
+ document.querySelectorAll("nav [id^=t]").forEach(b=>b.classList.toggle("on",b.id==="t3"));
+ app.innerHTML=`<h3>Vocab (${VOCAB.length} words)</h3><div class="vbar"><button type="button" class="on" onclick="vocabGame()">🎮 30 সেকেন্ড গেম</button></div><input id="vq" placeholder="Search / খুঁজুন" style="width:100%"><div id="vl"></div>`;
+ let n=40;
+ const draw=()=>{const q=$("#vq").value.trim().toLowerCase(),list=VOCAB.filter(([w,b])=>w.startsWith(q)||b.includes(q));
+  $("#vl").innerHTML=list.slice(0,n).map(([w,b])=>`<div class="vrow" data-w="${w}"><span><b>${w}</b> — ${b}</span><b class="res"></b><button type="button" data-a="say">🔊</button><button type="button" data-a="mic">🎤</button></div>`).join("")+(list.length>n?`<div class="vbar"><button type="button" data-a="more">আরও দেখুন</button></div>`:"")};
+ $("#vq").oninput=()=>{n=40;draw()};draw();
+ $("#vl").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;if(b.dataset.a=="more"){n+=40;return draw()}
+  const row=b.closest(".vrow"),w=row.dataset.w,res=row.querySelector(".res");stop();
+  if(b.dataset.a=="say")return sayWord(w);
+  if(!SR())return res.textContent="Chrome লাগবে";
+  rec=new (SR())();rec.lang="en-US";rec.maxAlternatives=3;res.textContent="বলুন…";
+  rec.onresult=ev=>{const alts=[...ev.results[0]].map(a=>a.transcript);res.textContent=alts.some(t=>heardMatch(t,w))?"✅ সঠিক":`❌ "${alts[0]}"`};
+  rec.onerror=ev=>res.textContent="Mic: "+ev.error;rec.onend=()=>{if(res.textContent=="বলুন…")res.textContent="আবার চেষ্টা করুন"};rec.start()};
+}
+function vocabGame(){
+ stop();if(!SR())return alert("গেমের মাইকের জন্য Google Chrome লাগবে।");
+ const id=run;
+ app.innerHTML=`<div class="vbar"><button type="button" onclick="vocab()">Back</button><b id="gt">⏱ 30</b><b id="gs">✅ 0</b></div><div id="sky"></div><p id="gh" style="text-align:center">ভাসমান যেকোনো শব্দ বলুন। শব্দে চাপ দিলে উচ্চারণ শুনবেন।</p>`;
+ const sky=$("#sky"),pool=[...VOCAB].sort(()=>Math.random()-.5),done=[];let i=0,lane=0,left=30,timer,spawner,started=false;
+ const alive=()=>id===run&&sky.isConnected;
+ const spawn=()=>{if(!alive())return clearInterval(spawner);const [w,b]=pool[i++%pool.length],el=document.createElement("button");
+  el.type="button";el.textContent=w;el.dataset.w=w;el.style.left=[4,54,29][lane++%3]+"%";el.onclick=()=>{sayWord(w);$("#gh").textContent=`${w} — ${b}`};el.onanimationend=()=>el.remove();sky.append(el)};
+ const end=()=>{clearInterval(timer);clearInterval(spawner);if(!alive())return;stop();
+  sky.style.overflow="auto";sky.innerHTML=`<h3 style="text-align:center">সময় শেষ! আপনি ${done.length}টি শব্দ বলেছেন</h3>`+done.map(([w,b])=>`<div class="vrow"><span><b>${w}</b> — ${b}</span></div>`).join("")+`<div class="vbar"><button type="button" class="on" onclick="vocabGame()">আবার খেলুন</button></div>`};
+ const begin=()=>{if(started||!alive())return;started=true;spawn();spawner=setInterval(spawn,1500);
+  timer=setInterval(()=>{if(!alive()){clearInterval(timer);return}$("#gt").textContent="⏱ "+--left;if(left<=0)end()},1000)};
+ const listen=()=>{rec=new (SR())();rec.lang="en-US";rec.continuous=true;rec.interimResults=true;rec.onstart=begin;
+  rec.onresult=e=>{if(!alive()||!started)return;const said=e.results[e.results.length-1][0].transcript;
+   sky.querySelectorAll("button:not(.got)").forEach(el=>{if(!heardMatch(said,el.dataset.w))return;el.classList.add("got");done.push(VOCAB.find(v=>v[0]===el.dataset.w));$("#gs").textContent="✅ "+done.length;setTimeout(()=>el.remove(),700)})};
+  rec.onerror=e=>{if(e.error=="no-speech")return;$("#gh").textContent="Mic error: "+e.error;clearInterval(timer);clearInterval(spawner);rec.onend=null};
+  rec.onend=()=>{if(alive())listen()};rec.start()};
+ listen();
+}
+document.querySelector("nav").addEventListener("click",e=>{if(e.target.id!=="t3")$("#t3").classList.remove("on")});
 </script>
 </body>
 </html>
