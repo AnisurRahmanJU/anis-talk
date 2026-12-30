@@ -672,5 +672,21 @@ document.querySelector("nav").addEventListener("click",e=>{if(e.target.id!=="t3"
  .site-header nav[aria-label=Main] button.on{background:linear-gradient(110deg,var(--accent),#ff8a3d);border-color:transparent}
 }
 </style>
+<style>
+#menuBtn{display:none}
+@media(max-width:600px){
+ #menuBtn{display:block;margin-left:auto;width:44px;height:44px;padding:0;font-size:1.5rem;border-radius:12px}
+ .site-header nav[aria-label=Main]:not(.open){display:none!important}
+ .site-header nav[aria-label=Main].open{grid-template-columns:1fr}
+ .site-header nav[aria-label=Main].open button{grid-column:1!important;justify-content:flex-start;padding:0 14px!important;font-size:.9rem;height:44px}
+}
+</style>
+<script>
+(()=>{const nav=document.querySelector("nav[aria-label=Main]"),b=document.createElement("button");
+b.id="menuBtn";b.type="button";b.textContent="☰";b.setAttribute("aria-label","Menu");b.setAttribute("aria-expanded","false");nav.before(b);
+const set=open=>{nav.classList.toggle("open",open);b.textContent=open?"✕":"☰";b.setAttribute("aria-expanded",open)};
+b.onclick=()=>set(!nav.classList.contains("open"));
+document.addEventListener("click",e=>{if(e.target!==b&&(!nav.contains(e.target)||e.target.closest("button")))set(false)})})();
+</script>
 </body>
 </html>
