@@ -598,6 +598,7 @@ if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{if(mode=="anis"&&
 <style>
 .vbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}
 .vrow{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid #fff2}.vrow span{flex:1}
+#vl{height:60vh;overflow-y:auto;overscroll-behavior:contain;border:2px solid #fff3;border-radius:16px;margin-top:10px}
 #sky{position:relative;height:60vh;overflow:hidden;border-radius:20px;background:#ffffff14}
 #sky button{position:absolute;bottom:-60px;font-size:1.1rem;animation:up 11s linear forwards;white-space:nowrap}
 #sky button.got{animation-play-state:paused;background:#0a8a47;color:#fff}
@@ -612,11 +613,10 @@ function vocab(){
  stop();document.body.classList.remove("full");
  document.querySelectorAll("nav [id^=t]").forEach(b=>b.classList.toggle("on",b.id==="t3"));
  app.innerHTML=`<h3>Vocab (${VOCAB.length} words)</h3><div class="vbar"><button type="button" class="on" onclick="vocabGame()">🎮 30 সেকেন্ড গেম</button></div><input id="vq" placeholder="Search / খুঁজুন" style="width:100%"><div id="vl"></div>`;
- let n=40;
  const draw=()=>{const q=$("#vq").value.trim().toLowerCase(),list=VOCAB.filter(([w,b])=>w.startsWith(q)||b.includes(q));
-  $("#vl").innerHTML=list.slice(0,n).map(([w,b])=>`<div class="vrow" data-w="${w}"><span><b>${w}</b> — ${b}</span><b class="res"></b><button type="button" data-a="say">🔊</button><button type="button" data-a="mic">🎤</button></div>`).join("")+(list.length>n?`<div class="vbar"><button type="button" data-a="more">আরও দেখুন</button></div>`:"")};
- $("#vq").oninput=()=>{n=40;draw()};draw();
- $("#vl").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;if(b.dataset.a=="more"){n+=40;return draw()}
+  $("#vl").innerHTML=list.map(([w,b])=>`<div class="vrow" data-w="${w}"><span><b>${w}</b> — ${b}</span><b class="res"></b><button type="button" data-a="say">🔊</button><button type="button" data-a="mic">🎤</button></div>`).join("")};
+ $("#vq").oninput=()=>{draw();$("#vl").scrollTop=0};draw();
+ $("#vl").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;
   const row=b.closest(".vrow"),w=row.dataset.w,res=row.querySelector(".res");stop();
   if(b.dataset.a=="say")return sayWord(w);
   if(!SR())return res.textContent="Chrome লাগবে";
@@ -645,5 +645,32 @@ function vocabGame(){
 }
 document.querySelector("nav").addEventListener("click",e=>{if(e.target.id!=="t3")$("#t3").classList.remove("on")});
 </script>
+<style>
+@media(max-width:600px){
+ .site-header .bar{flex-wrap:wrap!important;row-gap:6px}
+ .site-header nav[aria-label=Main]{display:flex!important;flex-wrap:wrap!important;overflow:visible;justify-content:center;gap:4px;width:100%;min-width:0;flex:1 1 100%;margin:0}
+ nav[aria-label=Main] button{flex:0 0 auto;margin:0;padding:6px 10px!important;white-space:nowrap;font-size:.8rem}
+ .hero .stats{display:grid!important;grid-template-columns:repeat(4,auto);justify-content:space-around;gap:4px;font-size:.75rem}
+ .hero:not(.talkhero) .arch{width:150px;margin-left:auto;margin-right:auto}
+ .reader>.row{flex-wrap:nowrap;gap:6px}
+ .reader>.row button:not(.mic){padding:8px 10px;white-space:nowrap;font-size:.85rem}
+ .vrow{gap:5px;padding:6px}.vrow span{min-width:0;overflow-wrap:anywhere}
+ #vl{height:65dvh}#sky button{font-size:1rem;padding:8px 10px}
+}
+</style>
+<style>
+.site-header nav[aria-label=Main] button::before{margin-right:4px}
+.site-header nav button:nth-child(1)::before{content:"💬"}
+.site-header nav button:nth-child(2)::before{content:"🤖"}
+.site-header nav button:nth-child(3)::before{content:"📖"}
+.site-header nav button:nth-child(4)::before{content:"🔤"}
+.site-header nav button:nth-child(5)::before{content:"🗂️"}
+@media(max-width:600px){
+ .site-header nav[aria-label=Main]{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+ .site-header nav[aria-label=Main] button{grid-column:span 2;width:100%;height:38px;display:flex;align-items:center;justify-content:center;padding:0 2px!important;font-size:.72rem;border:1px solid #ffffff2e;border-radius:12px;background:#ffffff0f}
+ .site-header nav[aria-label=Main] button:nth-child(n+4){grid-column:span 3}
+ .site-header nav[aria-label=Main] button.on{background:linear-gradient(110deg,var(--accent),#ff8a3d);border-color:transparent}
+}
+</style>
 </body>
 </html>
