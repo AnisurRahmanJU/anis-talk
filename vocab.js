@@ -19,7 +19,7 @@ VOCAB.sort((a,b)=>a[0].localeCompare(b[0]));
 const vwords=()=>vcat==="A–Z"?VOCAB:vsets[vcat];
 const heardMatch=(said,w)=>heardText(said,w).split(/[\s-]+/).some(h=>{const a=parts(bare(h))[0],b=parts(w)[0];return a&&b&&same(a,b)});
 const SR=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
-function sayWord(w){speechSynthesis?.cancel();const u=new SpeechSynthesisUtterance(w);u.lang="en-US";u.rate=.8;speechSynthesis?.speak(u)}
+function sayWord(w){speechSynthesis?.cancel();const u=new SpeechSynthesisUtterance(w);u.lang="en-US";u.rate=.8;const v=!navigator.onLine&&enVoices()[0];if(v)u.voice=v;speechSynthesis?.speak(u)}
 function vocab(){
  stop();document.body.classList.remove("full");
  document.querySelectorAll("nav [id^=t]").forEach(b=>b.classList.toggle("on",b.id==="t3"));
@@ -31,12 +31,14 @@ function vocab(){
   const row=b.closest(".vrow"),w=row.dataset.w,res=row.querySelector(".res");stop();
   if(b.dataset.a=="say")return sayWord(w);
   if(!SR())return res.textContent="Chrome লাগবে";
+  if(window.micBlocked?.())return res.textContent="ইন্টারনেট লাগবে";
   rec=new (SR())();rec.lang="en-US";rec.maxAlternatives=3;res.textContent="বলুন…";
   rec.onresult=ev=>{const alts=[...ev.results[0]].map(a=>a.transcript);res.textContent=alts.some(t=>heardMatch(t,w))?"✅ সঠিক":`❌ "${alts[0]}"`};
   rec.onerror=ev=>res.textContent="Mic: "+ev.error;rec.onend=()=>{if(res.textContent=="বলুন…")res.textContent="আবার চেষ্টা করুন"};rec.start()};
 }
 function vocabGame(){
  stop();if(!SR())return alert("গেমের মাইকের জন্য Google Chrome লাগবে।");
+ if(window.micBlocked?.())return alert("এই ডিভাইসে গেমের মাইকের জন্য ইন্টারনেট লাগবে।");
  const id=run;
  app.innerHTML=`<div class="vbar"><button type="button" onclick="vocab()">Back</button><b id="gt">⏱ 30</b><b id="gs">✅ 0</b></div><div id="sky"></div><p id="gh" style="text-align:center">ভাসমান যেকোনো শব্দ বলুন। শব্দে চাপ দিলে উচ্চারণ শুনবেন।</p>`;
  const sky=$("#sky"),pool=[...vwords()].sort(()=>Math.random()-.5),done=[];let i=0,lane=0,left=30,timer,spawner,started=false;

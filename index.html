@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Anis Talk</title>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css?v=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css?v=2">
 <!-- Install App button -->
 <script>
 (function () {
@@ -46,7 +46,7 @@
 <svg width="0" height="0" style="position:absolute"><filter id="bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter><radialGradient id="iris" cy=".65"><stop offset="0" stop-color="#b77a45"/><stop offset="1" stop-color="#3a2012"/></radialGradient><radialGradient id="sh" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></radialGradient></svg>
 <header class="site-header"><div class="bar">
 <a class="logo" aria-label="Anis Talk home" href="#" onclick="home('list');return false"><svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><rect width="48" height="48" rx="15" fill="#ff4f7b"/><path d="M9 14q0-4 4-4h22q4 0 4 4v15q0 4-4 4H22l-9 7v-7q-4 0-4-4Z" fill="#fff"/><path d="M17 27l7-12 7 12M20 23h8" fill="none" stroke="#3a1d6e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Anis</b> Talk</span></a>
-<nav aria-label="Main"><button id="t0" onclick="home('list')">Conversations</button><button id="t1" onclick="home('anis')">Anis Assistant</button><button id="t2" onclick="reader()">Reader</button><button id="t3" onclick="vocab()">Vocab</button><button onclick="home('list');document.querySelector('.chips').scrollIntoView({behavior:'smooth'})">Categories</button></nav>
+<nav aria-label="Main"><button id="t0" onclick="home('list')">Conversations</button><button id="t1" onclick="home('anis')">Anis Assistant</button><button id="t2" onclick="reader()">Reader</button><button id="t3" onclick="vocab()">Vocab</button><button onclick="home('list');document.querySelector('.chips').scrollIntoView({behavior:'smooth'})">Categories</button><button type="button" id="dlBtn">⬇️ Download</button></nav>
 </div></header>
 <main>
 <div id="app"></div>
@@ -62,8 +62,9 @@
 <script src="lipsync.js"></script>
 <script src="scene-images.js"></script>
 <script src="scene.js"></script>
-<script src="anis.js?v=3"></script>
-<script src="reader.js?v=2"></script>
-<script src="vocab.js?v=2"></script>
+<script src="anis.js?v=4"></script>
+<script src="reader.js?v=3"></script>
+<script src="vocab.js?v=3"></script>
+<script src="offline.js?v=1"></script>
 </body>
 </html>

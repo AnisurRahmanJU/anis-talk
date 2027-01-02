@@ -127,7 +127,7 @@ function talkHero(){
 // browsers don't report gender, so match well-known English voice names
 const VOICES={f:/x-(sfg|tpc|iob|iog)|female|zira|samantha|susan|hazel|aria|jenny|sonia|libby|victoria|karen|moira|tessa|heera|neerja|google us english/i,m:/x-(iom|iol|tpd)|\bmale\b|david|mark\b|george|guy|ryan|christopher|eric|daniel|alex\b|fred|ravi|prabhat|rishi|andrew|brian|steffan|roger|thomas|william|liam/i};
 window.speechSynthesis?.getVoices?.();
-const enVoices=()=>(window.speechSynthesis?.getVoices?.()||[]).filter(v=>/^en/i.test(v.lang));
+const enVoices=()=>(window.speechSynthesis?.getVoices?.()||[]).filter(v=>/^en/i.test(v.lang)&&(navigator.onLine||v.localService));
 // 10 male and 10 female choices: installed US voices, then pitch variations of them
 function choices(female){
  const re=female?/female|zira|aria|jenny|michelle|ana\b|ava\b|emma|samantha|ashley|amber|cora|elizabeth|monica|nancy|sara|jane|google us english/i:VOICES.m;
@@ -305,12 +305,13 @@ const autoOn=()=>String(store.get("am",1))!="0";
 const micLabel=()=>autoOn()?"🎙 Auto mic: চালু":"🔇 Auto mic: বন্ধ";
 function micOff(){if(rec){rec.onend=rec.onresult=rec.onerror=null;rec.abort();rec=null}$("#mic")?.classList.remove("live")}
 function toggleMic(){store.set("am",autoOn()?0:1);$("#am").innerHTML=micLabel();if(!autoOn()){micOff();const h=$("#heard");if(h)h.textContent="Tap the mic and speak"}}
-function autoListen(){const id=run;setTimeout(()=>{const m=$("#mic");if(id==run&&mode=="anis"&&autoOn()&&m&&!m.classList.contains("live")&&(window.SpeechRecognition||window.webkitSpeechRecognition))listen()},300)}
+function autoListen(){const id=run;setTimeout(()=>{const m=$("#mic");if(id==run&&mode=="anis"&&autoOn()&&!window.micBlocked?.()&&m&&!m.classList.contains("live")&&(window.SpeechRecognition||window.webkitSpeechRecognition))listen()},300)}
 function hear(){const l=phase[idx];if(l.say)return prompt2(l);stop();$("#mic")?.classList.remove("live");say(l,autoListen)}
 function listen(){
  if($("#mic")?.classList.contains("live")){micOff();$("#heard").textContent="Tap the mic and speak";return}
  const R=window.SpeechRecognition||window.webkitSpeechRecognition,h=$("#heard");
  if(!R){h.textContent="Mic check needs Google Chrome. Read aloud, then tap Next.";return}
+ if(window.micBlocked?.()){h.textContent="Offline: read aloud, then tap Next.";return}
  stop();const id=run,l=phase[idx];rec=new R();rec.lang="en-US";
  const clean=(s,target)=>heardText(s,target).split(/\s+/).map(bare).filter(Boolean);
  $("#mic").classList.add("live");h.textContent="Listening…";
