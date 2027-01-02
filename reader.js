@@ -124,7 +124,7 @@ function rdListen(){
  if(!rdText.trim())return $("#rdIn").focus();
  rdHalt();const line=rdLine(),msg=$("#rdMsg"),R=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!R){msg.textContent="Mic check needs Google Chrome.";return}
- if(window.micBlocked?.()){msg.textContent="Offline: read aloud, then tap Next / Skip.";return}
+ if(window.micBlocked?.()){msg.textContent="Offline mic: open ⬇️ Download and get the voice model.";return}
  const id=run,before=new Set(rdGood);rec=new R();rec.lang="en-US";rec.interimResults=true;
  mic.classList.add("live");msg.textContent="Listening…";
  rec.onresult=e=>{if(id!==run)return;

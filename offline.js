@@ -48,8 +48,8 @@ function report() {
     "Lessons, pictures, vocabulary and the Anis welcome voice are saved in the app.",
     local ? "Reading aloud: this device has an offline English voice."
       : "Reading aloud: no offline English voice found. Add English (US) voice data in your device's text-to-speech settings.",
-    localMic ? "Microphone check: works offline."
-      : "Microphone check: needs internet on this device. Offline, read aloud and tap Next."
+    localMic || window.voiceModel?.ready ? "Microphone check: works offline."
+      : "Microphone check: download the voice model below to use it offline."
   ];
   $("#dlInfo").replaceChildren(...lines.map(t => Object.assign(document.createElement("li"), { textContent: t })));
 }
@@ -57,7 +57,7 @@ function report() {
 // every file the page uses, read from the page itself so new script versions are included
 async function fileList() {
   const here = location.href.split(/[?#]/)[0];
-  const urls = new Set([here, new URL("./", here).href, new URL("anis.png", here).href]);
+  const urls = new Set([here, new URL("./", here).href, new URL("anis.png", here).href, new URL("vosk.js", here).href]);
   document.querySelectorAll('script[src],link[rel="stylesheet"]').forEach(el => { const u = el.src || el.href; if (u.startsWith(location.origin)) urls.add(u); });
   return [...urls];
 }
@@ -81,7 +81,7 @@ async function download() {
   let bytes = 0;
   const onBytes = n => {
     bytes += n;
-    bar.value = Math.min(95, bytes / 16e6 * 100);
+    bar.value = Math.min(95, bytes / 22e6 * 100);
     btn.textContent = "⏳ " + Math.round(bar.value) + "%";
     msg(`Downloading… ${(bytes / 1048576).toFixed(1)} MB`);
   };
@@ -115,7 +115,7 @@ async function download() {
 btn.onclick = async () => {
   panel.hidden = false;
   const saved = await refresh(); report();
-  if (!busy) msg(saved ? "Downloaded. The app opens without internet." : "Saves everything inside the app (about 16 MB). Nothing goes to your Downloads folder.");
+  if (!busy) msg(saved ? "Downloaded. The app opens without internet." : "Saves everything inside the app (about 22 MB). Nothing goes to your Downloads folder.");
 };
 $("#dlGo").onclick = download;
 $("#dlClose").onclick = () => panel.hidden = true;

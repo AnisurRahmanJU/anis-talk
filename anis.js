@@ -307,13 +307,13 @@ function micOff(){if(rec){rec.onend=rec.onresult=rec.onerror=null;rec.abort();re
 function toggleMic(){store.set("am",autoOn()?0:1);$("#am").innerHTML=micLabel();if(!autoOn()){micOff();const h=$("#heard");if(h)h.textContent="Tap the mic and speak"}}
 function autoListen(){const id=run;setTimeout(()=>{const m=$("#mic");if(id==run&&mode=="anis"&&autoOn()&&!window.micBlocked?.()&&m&&!m.classList.contains("live")&&(window.SpeechRecognition||window.webkitSpeechRecognition))listen()},300)}
 function hear(){const l=phase[idx];if(l.say)return prompt2(l);stop();$("#mic")?.classList.remove("live");say(l,autoListen)}
+const clean=(s,target)=>heardText(s,target).split(/\s+/).map(bare).filter(Boolean);
 function listen(){
  if($("#mic")?.classList.contains("live")){micOff();$("#heard").textContent="Tap the mic and speak";return}
  const R=window.SpeechRecognition||window.webkitSpeechRecognition,h=$("#heard");
  if(!R){h.textContent="Mic check needs Google Chrome. Read aloud, then tap Next.";return}
- if(window.micBlocked?.()){h.textContent="Offline: read aloud, then tap Next.";return}
+ if(window.micBlocked?.()){h.textContent="Offline mic: open ⬇️ Download and get the voice model.";return}
  stop();const id=run,l=phase[idx];rec=new R();rec.lang="en-US";
- const clean=(s,target)=>heardText(s,target).split(/\s+/).map(bare).filter(Boolean);
  $("#mic").classList.add("live");h.textContent="Listening…";
  rec.onresult=e=>{
   const text=e.results[0][0].transcript,got=clean(text,l.en),{p,skipped,hit,ok,miss}=check(l.en,l.from||0,got);
