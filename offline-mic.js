@@ -147,7 +147,8 @@ window.voiceModel = {
 // --- button in the Download panel ---
 const box = document.createElement("div");
 box.innerHTML = `<b>Offline microphone (voice check)</b><p id="vmMsg" role="status"></p><progress id="vmBar" hidden></progress>
-<div class="row"><button type="button" id="vmGo" class="on"></button></div>`;
+<div class="row"><button type="button" id="vmGo" class="on"></button></div>
+<p>If the model download fails, you can use the internet: the microphone check works online in Google Chrome.</p>`;
 $("#dlPanel").append(box);
 const show = text => {
   $("#vmGo").textContent = ready ? "✅ Voice model ready" : "⬇️ Download voice model (41 MB)";
