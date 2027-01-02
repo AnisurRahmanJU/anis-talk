@@ -8,8 +8,9 @@
 <script>
 (function () {
   var box, offer = null, closed = false;
-  var desktop = !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-  var installed = window.matchMedia('(display-mode: standalone)').matches;
+  var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var android = /Android/i.test(navigator.userAgent);
+  var installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   function remove() { if (box) box.remove(); box = null; }
   function show() {
     if (box || closed || installed || !document.body) return;
@@ -25,7 +26,9 @@
     no.style.cssText = css + 'padding:11px 14px';
     go.onclick = function () {
       if (offer) { offer.prompt(); offer = null; remove(); return; }
-      alert('To install on desktop:\n\nChrome: menu ⋮ > Cast, save and share > Install page as app\nEdge: menu ⋯ > Apps > Install this site as an app\n\nUse a normal window, not Incognito or InPrivate.');
+      alert(ios ? 'To install on iPhone or iPad:\n\nOpen this page in Safari, tap the Share button, then "Add to Home Screen".'
+        : android ? 'To install on Android:\n\nOpen this page in Chrome, tap the menu ⋮, then "Install app" or "Add to Home screen".'
+        : 'To install on desktop:\n\nChrome: menu ⋮ > Cast, save and share > Install page as app\nEdge: menu ⋯ > Apps > Install this site as an app\n\nUse a normal window, not Incognito or InPrivate.');
     };
     no.onclick = function () { closed = true; remove(); };
     box.append(go, no);
@@ -37,8 +40,7 @@
     show();
   });
   window.addEventListener('appinstalled', function () { installed = true; remove(); });
-  function start() { if (desktop || offer) show(); }
-  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+  if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
 })();
 </script>
 </head>
